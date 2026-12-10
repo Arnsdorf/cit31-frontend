@@ -4,8 +4,9 @@ import { signIn } from "../api/account";
 function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState("");
 
   return (
     <div>
@@ -15,14 +16,19 @@ function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
         event.preventDefault();
         if (loading) return;
 
+        if (!username.trim() || !password) {
+          setError("Enter your username and password.");
+          return;
+        }
+
         setLoading(true);
-        setError(false);
+        setError("");
         try {
           const result = await signIn({ username, password });
           setPassword("");
           onLogin(result.token);
         } catch {
-          setError(true);
+          setError("Sign in failed. Please try again.");
         } finally {
           setLoading(false);
         }
@@ -33,10 +39,11 @@ function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
         </label>
         <label>
           Password
-          <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
+          <input type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} />
         </label>
+        <button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide" : "Show"}</button>
         <button type="submit" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
-        {error && <p role="alert">Sign in failed. Please try again.</p>}
+        {error && <p role="alert">{error}</p>}
       </form>
     </div>
   );
