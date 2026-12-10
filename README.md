@@ -19,5 +19,11 @@ ved build. Data fra eksterne API'er skal stadig kontrolleres ved kørsel.
 
 - `src/App.tsx` samler appen. Sider ligger i `src/pages/`, og genbrugelige komponenter ligger i `src/components/`.
 - `AppErrorBoundary` viser en fejlbesked, hvis React støder på en fejl under visning af en side.
-- Når API-integrationerne kommer til, placeres kald og validering af svar i dataadgangslaget. Sortering, filtrering og anden databehandling placeres i funktioner, der kan testes uden browser og netværk.
+- API-kald ligger i `src/api/`. Siderne håndterer visningen af data og fejl.
 - Håndtér asynkrone API-fejl i den relevante funktion eller side. Vis indlæsningsstatus, tomme resultater og fejl, så resten af brugerfladen fortsat kan bruges.
+
+## Backend
+
+Start CIT31-backenden i `Subproject-2-cit31` med `npm run dev`. Frontend bruger som standard `http://localhost:3000`. Ved en anden backend-adresse kan du sætte `VITE_API_ORIGIN` i frontends `.env.local` og genstarte Vite.
+
+Backendens `FRONTEND_ORIGIN` skal matche adressen i browseren. Standardværdien er `http://localhost:5173`. Login returnerer et token, som siderne skal videregive til API-funktioner for private endpoints.
