@@ -1,8 +1,11 @@
-﻿function App() {
+﻿import AppErrorBoundary from './components/AppErrorBoundary'
+import HomePage from './pages/HomePage'
+
+function App() {
   return (
-    <main className="p-6">
-      <h1 className="text-2xl font-semibold">CIT31</h1>
-    </main>
+    <AppErrorBoundary>
+      <HomePage />
+    </AppErrorBoundary>
   )
 }
 
