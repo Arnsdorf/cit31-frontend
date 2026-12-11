@@ -16,7 +16,6 @@ export default function HomePage() {
   useEffect(() => {
     const controller = new AbortController()
 
-    setError(false)
     listTitles({ page, pageSize: 10 }, { signal: controller.signal })
       .then(({ items, prevPageUri, nextPageUri }) => {
         // så et gammelt svar ikke overskriver den nye side

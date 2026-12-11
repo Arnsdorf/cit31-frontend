@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { signUp } from "../api/account";
+import { ApiError } from "../api/client";
 
 function SignUpPage() {
   const [username, setUsername] = useState("");
@@ -31,8 +32,14 @@ function SignUpPage() {
           await signUp({ username, password });
           setPassword("");
           setMessage("Registration successful.");
-        } catch {
-          setMessage("Registration failed. Please try again.");
+        } catch (error) {
+          if (error instanceof ApiError && error.status === 409 && error.message === "Username already exists") {
+            setMessage("Username is already taken.");
+          } else if (error instanceof TypeError) {
+            setMessage("Could not connect. Please check your connection and try again.");
+          } else {
+            setMessage("Registration failed. Please try again.");
+          }
         } finally {
           setLoading(false);
         }

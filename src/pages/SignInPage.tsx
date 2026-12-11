@@ -7,6 +7,7 @@ function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
 
   return (
     <div>
@@ -15,6 +16,8 @@ function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
         // så siden ikke reloader
         event.preventDefault();
         if (loading) return;
+        setSuccess(false);
+        setError("");
 
         if (!username.trim() || !password) {
           setError("Enter your username and password.");
@@ -22,11 +25,11 @@ function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
         }
 
         setLoading(true);
-        setError("");
         try {
           const result = await signIn({ username, password });
           setPassword("");
           onLogin(result.token);
+          setSuccess(true);
         } catch {
           setError("Sign in failed. Please try again.");
         } finally {
@@ -44,6 +47,7 @@ function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
         <button type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide" : "Show"}</button>
         <button type="submit" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</button>
         {error && <p role="alert">{error}</p>}
+        {success && <p role="status">Sign in successful.</p>}
       </form>
     </div>
   );
