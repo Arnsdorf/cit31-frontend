@@ -3,6 +3,7 @@ import Alert from 'react-bootstrap/Alert'
 import Container from 'react-bootstrap/Container'
 import ListGroup from 'react-bootstrap/ListGroup'
 import { listTitles } from '../api/movies'
+import { getTitleHref } from '../api/titleKind'
 import type { TitleDTO } from '../api/types'
 
 export default function HomePage() {
@@ -52,12 +53,16 @@ export default function HomePage() {
       {titles?.length === 0 && <p>Der er ingen titler at vise.</p>}
       {!!titles?.length && (
         <ListGroup as="ul">
-          {titles.map(title => (
-            <ListGroup.Item as="li" key={title.uri}>
-              {title.primaryTitle} — {title.titleType}
-              {title.averageRating != null && <> — Rating: {title.averageRating}</>}
-            </ListGroup.Item>
-          ))}
+          {titles.map(title => {
+            const href = getTitleHref(title.uri, title.titleType)
+            return (
+              <ListGroup.Item as="li" key={title.uri}>
+                {href ? <a href={href} className="stretched-link">{title.primaryTitle}</a> : title.primaryTitle}
+                {' — '}{title.titleType}
+                {title.averageRating != null && <> — Rating: {title.averageRating}</>}
+              </ListGroup.Item>
+            )
+          })}
         </ListGroup>
       )}
       <button disabled={titles === null || error || !hasPrevious} onClick={() => {

@@ -1,0 +1,51 @@
+.person-page {
+  color: #374151;
+  background: #f9fafb;
+  --edge: max(16px, 4.167vw);
+}
+
+.person-page main {
+  min-height: 80vh;
+  padding: clamp(32px, 5.52vw, 106px) var(--edge) 6.875vw;
+}
+
+.person-profile {
+  display: grid;
+  grid-template-columns: min(280px, 32%) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  margin-bottom: 40px;
+}
+
+.person-portrait {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  object-fit: cover;
+  border: 1px solid #cfd5df;
+  background: #f3f4f6;
+  color: #697586;
+  font-size: 3rem;
+}
+
+.person-page h2 {
+  text-transform: uppercase;
+  font: bold 14px/20px var(--bs-font-monospace);
+  border-bottom: 1px solid #cfd5df;
+  padding-bottom: 5px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 600px) {
+  .person-profile { grid-template-columns: 1fr; gap: 20px; }
+  .person-portrait { max-width: 200px; }
+}
+
+.person-credit {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(8px, 2vw, 16px);
+  padding: 12px clamp(0px, 2vw, 20px);
+}

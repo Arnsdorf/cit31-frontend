@@ -1,0 +1,82 @@
+import { useEffect, useState } from 'react'
+import { ApiError } from '../api/client'
+import { getTitle } from '../api/movies'
+import { getTitleKind } from '../api/titleKind'
+import type { TitleDTO } from '../api/types'
+import MovieBookmark from './MovieBookmark'
+import MovieCredits from './MovieCredits'
+import MoviePoster from './MoviePoster'
+import MovieRating from './MovieRating'
+import ShowEpisodes from './ShowEpisodes'
+import './MovieDetails.css'
+
+export default function TitleDetails({ titleId, kind }: { titleId: string; kind: 'movie' | 'show' }) {
+  const [title, setTitle] = useState<TitleDTO | null>()
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    getTitle(titleId, { signal: controller.signal })
+      .then(item => {
+        if (!controller.signal.aborted) setTitle(getTitleKind(item.titleType) === kind ? item : null)
+      })
+      .catch(error => {
+        if (controller.signal.aborted) return
+        if (error instanceof ApiError && error.status === 404) setTitle(null)
+        else setError(true)
+      })
+
+    return () => controller.abort()
+  }, [titleId, kind])
+
+  if (title) return <TitleDetailsContent title={title} titleId={titleId} />
+
+  return (
+    <main className="container-fluid min-vh-100 bg-body-tertiary px-3 px-md-5 py-5 font-monospace">
+      <a href="/" className="btn btn-outline-secondary mb-4">‹ Go back</a>
+      {error ? <p role="alert" className="text-danger">The {kind} could not be loaded.</p> : (
+        <p role="status" className="text-body-secondary">
+          {title === null ? `The ${kind} was not found.` : `Loading ${kind}…`}
+        </p>
+      )}
+    </main>
+  )
+}
+
+function TitleDetailsContent({ title, titleId }: { title: TitleDTO; titleId: string }) {
+  const years = title.startYear != null && title.endYear != null && title.startYear !== title.endYear
+    ? `${title.startYear}–${title.endYear}`
+    : title.startYear
+  const details = [
+    years,
+    title.genres.join(', '),
+    title.runtimeMinutes != null ? `${title.runtimeMinutes} min.` : null,
+  ].filter(Boolean).join(' · ')
+
+  return (
+    <main className="container-fluid min-vh-100 bg-body-tertiary px-3 px-md-5 py-5 font-monospace">
+      <div className="row g-4 g-lg-5">
+        <div className="col-7 col-sm-4 col-lg-3 col-xxl-auto">
+          <MoviePoster src={title.poster} />
+        </div>
+        <div className="col-12 col-sm">
+          <h1 className="fw-bold text-uppercase text-break mb-3">{title.primaryTitle}</h1>
+          {details && <p className="small text-body-secondary">{details}</p>}
+          <div><MovieBookmark /></div>
+          <MovieRating averageRating={title.averageRating} />
+          {title.plot && (
+            <section>
+              <h2 className="small fw-bold text-uppercase border-bottom pb-2 mb-3">Synopsis</h2>
+              <p className="movie-synopsis mb-0">{title.plot}</p>
+            </section>
+          )}
+        </div>
+      </div>
+      {(title.titleType === 'tvSeries' || title.titleType === 'tvMiniSeries') && (
+        <ShowEpisodes key={titleId} showId={titleId} />
+      )}
+      <MovieCredits key={titleId} movieId={titleId} />
+    </main>
+  )
+}

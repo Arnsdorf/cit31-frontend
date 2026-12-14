@@ -14,6 +14,11 @@ export interface TitleDTO {
   creditsUri: string;
 }
 
+export interface EpisodeDTO extends TitleDTO {
+  seasonNumber: number | null
+  episodeNumber: number | null
+}
+
 export interface CreditDto {
   personUri: string;
   name: string | null;

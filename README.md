@@ -27,3 +27,11 @@ ved build. Data fra eksterne API'er skal stadig kontrolleres ved kørsel.
 Start CIT31-backenden i `Subproject-2-cit31` med `npm run dev`. Frontend bruger som standard `http://localhost:3000`. Ved en anden backend-adresse kan du sætte `VITE_API_ORIGIN` i frontends `.env.local` og genstarte Vite.
 
 Backendens `FRONTEND_ORIGIN` skal matche adressen i browseren. Standardværdien er `http://localhost:5173`. Login returnerer et token, som siderne skal videregive til API-funktioner for private endpoints.
+
+## TMDB
+
+Set TMDB_READ_TOKEN in .env.local to your TMDB API Read Access Token and restart Vite.
+Use a server-only variable. Never prefix this token with VITE_.
+Development and preview serve GET /tmdb/profile/:imdbId and /tmdb/portrait/:imdbId
+through vite.config.ts. Static deployments need equivalent server routes.
+Without a token the app falls back to Wikimedia portraits and omits biographies.

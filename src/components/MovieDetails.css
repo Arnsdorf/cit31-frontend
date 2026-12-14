@@ -1,0 +1,30 @@
+﻿.movie-poster {
+  --bs-aspect-ratio: 150%;
+  width: 280px;
+}
+
+.movie-synopsis {
+  max-width: 75ch;
+}
+
+.credit-portrait {
+  width: 80px;
+  height: 80px;
+}
+
+.accordion-button.credit-accordion-toggle {
+  justify-content: center;
+  gap: .5rem;
+  background: transparent;
+  color: var(--bs-body-color);
+  box-shadow: none;
+}
+
+.accordion-button.credit-accordion-toggle::after {
+  margin-left: 0;
+}
+
+.accordion-button.credit-accordion-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
