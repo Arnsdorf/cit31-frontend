@@ -12,7 +12,7 @@ function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
   const [success, setSuccess] = useState(false);
 
   return (
-    <Container fluid className="bg-light py-5">
+    <Container fluid className="bg-light py-5 text-black">
       <div className="row g-0 col-12 col-lg-8 mx-auto border">
         <div className="col-md-5 bg-light p-4">
           <h2>citgruppe31</h2>
@@ -52,10 +52,10 @@ function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
               <Form.Label>Password</Form.Label>
               <InputGroup>
                 <Form.Control placeholder="Enter your password" type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} />
-                <Button variant="outline-secondary" type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide" : "Show"}</Button>
+                <Button variant="dark" className="bg-black border-black" type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide" : "Show"}</Button>
               </InputGroup>
             </Form.Group>
-            <Button className="w-100" variant="secondary" type="submit" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</Button>
+            <Button className="w-100 bg-black border-black" variant="dark" type="submit" disabled={loading}>{loading ? "Signing in..." : "Sign in"}</Button>
             {error && <p role="alert">{error}</p>}
             {success && <p role="status">Sign in successful.</p>}
           </Form>

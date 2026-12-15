@@ -11,7 +11,7 @@ function SignUpPage() {
   const [message, setMessage] = useState("");
 
   return (
-    <Container fluid className="bg-light py-5">
+    <Container fluid className="bg-light py-5 text-black">
       <div className="row g-0 col-12 col-lg-8 mx-auto border">
         <div className="col-md-5 bg-light p-4">
           <h2>citgruppe31</h2>
@@ -61,10 +61,10 @@ function SignUpPage() {
               <Form.Label>Password</Form.Label>
               <InputGroup>
                 <Form.Control placeholder="Choose a password" type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} />
-                <Button variant="outline-secondary" type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide" : "Show"}</Button>
+                <Button variant="dark" className="bg-black border-black" type="button" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide" : "Show"}</Button>
               </InputGroup>
             </Form.Group>
-            <Button className="w-100" variant="secondary" type="submit" disabled={loading}>{loading ? "Signing up..." : "Create account"}</Button>
+            <Button className="w-100 bg-black border-black" variant="dark" type="submit" disabled={loading}>{loading ? "Signing up..." : "Create account"}</Button>
             {message && <p role="status">{message}</p>}
           </Form>
         </div>
