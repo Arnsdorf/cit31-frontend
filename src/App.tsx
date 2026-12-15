@@ -18,8 +18,13 @@ import AppErrorBoundary from "./components/AppErrorBoundary";
 import SignInTestPage from "./pages/SignInPage";
 import UserProfilePage from "./pages/UserProfilePage";
 
+
+
+
 function App() {
     const [token, setToken] = useState<string | null>(null);
+
+
 
     return (
         <AppErrorBoundary>

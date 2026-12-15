@@ -1,5 +1,11 @@
 import { request, type RequestOptions } from './client'
-import type { BookmarkRow, RatingHistoryRow, SearchHistoryRow } from './types'
+import type {
+  BookmarkRow,
+  RatingHistoryRow,
+  SearchHistoryRow,
+  Page,
+  Pagination
+} from './types';
 
 export interface Credentials {
   username: string
@@ -38,8 +44,12 @@ export function saveRating(userId: number, id: string, score: number, token: str
   return request<void>(`/api/users/${userId}/ratings/${encodeURIComponent(id)}`, { ...options, method: 'PUT', token, body: { score } })
 }
 
-export function getBookmarks(token: string, options?: RequestOptions) {
-  return request<BookmarkRow[]>('/api/bookmarks', { ...options, token })
+export function getBookmarks(token: string, options?: RequestOptions, query: Pagination = {}) {
+  return request<Page<BookmarkRow>>("/api/bookmarks", {
+    ...options,
+    token,
+    query
+  });
 }
 
 export function addBookmark(kind: 'titles' | 'people', id: string, token: string, options?: RequestOptions) {
@@ -50,10 +60,34 @@ export function deleteBookmark(id: number, token: string, options?: RequestOptio
   return request<void>(`/api/bookmarks/${id}`, { ...options, method: 'DELETE', token })
 }
 
-export function getRatingHistory(token: string, options?: RequestOptions) {
-  return request<RatingHistoryRow[]>('/api/history/ratings', { ...options, token })
+export function getRatingHistory(token: string, options?: RequestOptions, query: Pagination = {}) {
+  return request<Page<RatingHistoryRow>>("/api/history/ratings", {
+    ...options,
+    token,
+    query
+  });
 }
 
-export function getSearchHistory(token: string, options?: RequestOptions) {
-  return request<SearchHistoryRow[]>('/api/history/search', { ...options, token })
+export function getSearchHistory(token: string, options?: RequestOptions, query: Pagination = {}) {
+  return request<Page<SearchHistoryRow>>("/api/history/search", {
+    ...options,
+    token,
+    query
+  });
+}
+
+//Im trying to get the username with the token payload. We're using this approach to
+// reuse our existing backend endpoint without introducing another library or modifying the backend.//
+export function getUserIdFromToken(token: string): number {
+  const encodedPayload = token.split(".")[1];
+
+  const payload = JSON.parse(
+      atob(encodedPayload.replace(/-/g, "+").replace(/_/g, "/"))
+  );
+
+  if (!Number.isSafeInteger(payload.userId)) {
+    throw new Error("Invalid user ID");
+  }
+
+  return payload.userId;
 }
