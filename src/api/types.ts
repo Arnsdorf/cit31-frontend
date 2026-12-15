@@ -115,4 +115,8 @@ export interface Page<T> {
   prevPageUri: string | null
   nextPageUri: string | null
 }
+export interface GenreDTO {
+  id: number;
+  name: string;
+}
 

@@ -40,6 +40,11 @@ export default function HomePage() {
   return (
     <Container as="main" fluid className="p-4">
       <h1 className="h4 fw-semibold mb-4">CIT31</h1>
+      <nav className="d-flex gap-3 mb-4">
+        <a href="/genrer">Genrer</a>
+        <a href="/profil">Log ind på din profil</a>
+        <a href="/opret">Opret bruger</a>
+      </nav>
       <h2 className="h5">Titler</h2>
       {error && <Alert variant="danger">
         Titlerne kunne ikke hentes.
