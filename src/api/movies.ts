@@ -1,8 +1,8 @@
 import { request, type RequestOptions } from './client'
 import type { TitleDTO, CreditDto, PopularActorRow, Page, Pagination } from './types'
 
-export function listTitles(query: Pagination = {}, options?: RequestOptions) {
-  return request<Page<TitleDTO>>('/api/titles', { ...options, query })
+export function listTitles(query: Pagination & { ranking?: 'movie' | 'tv' } = {}, options?: RequestOptions) {
+  return request<Page<TitleDTO> & { ranking?: 'movie' | 'tv' }>('/api/titles', { ...options, query })
 }
 
 export function getTitle(id: string, options?: RequestOptions) {
