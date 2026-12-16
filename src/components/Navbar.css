@@ -56,7 +56,7 @@
   .cit-nav form { order: 1; width: 100%; }
   .cit-nav .dropdown-toggle { padding: 0; gap: 4px; }
 }
-@media (max-width: 440px) {
-  .cit-links { order: 2; width: 100%; justify-content: space-around; }
+@media (max-width: 500px) {
+  .cit-links { order: 2; width: 100%; justify-content: space-around; gap: 8px; flex-wrap: wrap; }
   .cit-nav kbd { display: none; }
 }

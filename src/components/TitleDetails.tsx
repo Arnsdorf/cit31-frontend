@@ -64,8 +64,8 @@ function TitleDetailsContent({ title, titleId }: { title: TitleDTO; titleId: str
         <div className="col-12 col-sm">
           <h1 className="fw-bold text-uppercase text-break mb-3">{title.primaryTitle}</h1>
           {details && <p className="small text-body-secondary">{details}</p>}
-          <div><MovieBookmark /></div>
-          <MovieRating averageRating={title.averageRating} />
+          <div><MovieBookmark key={titleId} kind="titles" id={titleId} /></div>
+          <MovieRating key={`rating-${titleId}`} titleId={titleId} averageRating={title.averageRating} />
           {title.plot && (
             <section>
               <h2 className="small fw-bold text-uppercase border-bottom pb-2 mb-3">Synopsis</h2>

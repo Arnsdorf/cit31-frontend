@@ -62,6 +62,16 @@ export function getBookmarks(token: string, options?: RequestOptions, query: Pag
   return getProfilePage<BookmarkRow>('/api/bookmarks', token, options, query)
 }
 
+export async function findBookmarkId(kind: 'titles' | 'people', id: string, token: string, signal: AbortSignal) {
+  const field = kind === 'titles' ? 'tconst' : 'nconst'
+  for (let page = 1; ; page++) {
+    const { items, hasNextPage } = await getBookmarks(token, { signal }, { page, pageSize: 100 })
+    const match = items.find(row => row[field] === id)
+    if (match) return match.bookmark_id
+    if (!hasNextPage) return null
+  }
+}
+
 export function addBookmark(kind: 'titles' | 'people', id: string, token: string, options?: RequestOptions) {
   return request<{ bookmark_id: number }>(`/api/bookmarks/${kind}/${encodeURIComponent(id)}`, { ...options, method: 'POST', token })
 }
@@ -72,6 +82,15 @@ export function deleteBookmark(id: number, token: string, options?: RequestOptio
 
 export function getRatingHistory(token: string, options?: RequestOptions, query: Pagination = {}) {
   return getProfilePage<RatingHistoryRow>('/api/history/ratings', token, options, query)
+}
+
+export async function getTitleRating(titleId: string, token: string, signal: AbortSignal) {
+  for (let page = 1; ; page++) {
+    const { items, hasNextPage } = await getRatingHistory(token, { signal }, { page, pageSize: 100 })
+    const rating = items.find(row => row.tconst === titleId)
+    if (rating) return rating.score
+    if (!hasNextPage) return 0
+  }
 }
 
 export function getSearchHistory(token: string, options?: RequestOptions, query: Pagination = {}) {

@@ -11,9 +11,19 @@ import UserProfilePage from './pages/UserProfilePage'
 import Navbar from './components/Navbar'
 import DirectoryPage from './pages/DirectoryPage'
 import TitleDetails from './components/TitleDetails'
+import { TokenContext } from './TokenContext'
 
 function App() {
-  const [token, setToken] = useState<string | null>(null)
+  const [token, setToken] = useState(() => sessionStorage.getItem('cit31.token'))
+  function login(value: string) {
+    sessionStorage.setItem('cit31.token', value)
+    setToken(value)
+  }
+  function logout() {
+    sessionStorage.removeItem('cit31.token')
+    setToken(null)
+    window.location.assign('/')
+  }
   const path = window.location.pathname.replace(/\/$/, '')
   const [, route, titleId] = /^\/(film|serie)\/(tt\d+)\/?$/.exec(window.location.pathname) ?? []
   let page = <HomePage />
@@ -25,7 +35,7 @@ function App() {
   if (path === '/genrer') page = <GenresPage />
   if (path === '/opret') page = <SignUpPage />
   if (path === '/profil') {
-    page = token ? <UserProfilePage token={token} /> : <SignInPage onLogin={setToken} />
+    page = token ? <UserProfilePage token={token} /> : <SignInPage onLogin={login} />
   }
   const personId = /^\/person\/(nm\d+)\/?$/.exec(window.location.pathname)?.[1]
   if (personId) page = <PersonDetailsPage key={personId} personId={personId} />
@@ -36,8 +46,8 @@ function App() {
 
   return (
     <AppErrorBoundary>
-      <Navbar signedIn={!!token} />
-      {page}
+      <Navbar signedIn={!!token} onLogout={logout} />
+      <TokenContext.Provider value={token}>{page}</TokenContext.Provider>
     </AppErrorBoundary>
   )
 }

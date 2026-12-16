@@ -7,6 +7,7 @@ import { getTitleHref } from '../api/titleKind'
 import type { CoPlayerDto, PersonDto, TitleDTO } from '../api/types'
 import './PersonDetailsPage.css'
 import PersonCredits from '../components/PersonCredits'
+import MovieBookmark from '../components/MovieBookmark'
 
 export default function PersonDetailsPage({ personId }: { personId: string }) {
   const [person, setPerson] = useState<PersonDto>()
@@ -82,6 +83,7 @@ function Profile({ person, personId, titleId }: { person: PersonDto; personId: s
             {person.deathYear != null && <>Died {person.deathYear}</>}
           </p>
 
+          <div className="mb-4"><MovieBookmark kind="people" id={personId} /></div>
           {biography ? (
               <section className="mb-4">
                 <h2>Biography</h2>
