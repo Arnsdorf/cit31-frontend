@@ -34,4 +34,6 @@ Set TMDB_READ_TOKEN in .env.local to your TMDB API Read Access Token and restart
 Use a server-only variable. Never prefix this token with VITE_.
 Development and preview serve GET /tmdb/profile/:imdbId and /tmdb/portrait/:imdbId
 through vite.config.ts. Static deployments need equivalent server routes.
+The same proxy serves /tmdb/credits/:imdbId and /tmdb/poster/:imdbId.
 Without a token the app falls back to Wikimedia portraits and omits biographies.
+Person pages then show only the local credit for the title the visitor came from.

@@ -59,7 +59,7 @@ function TitleDetailsContent({ title, titleId }: { title: TitleDTO; titleId: str
     <main className="container-fluid min-vh-100 bg-body-tertiary px-3 px-md-5 py-5 font-monospace">
       <div className="row g-4 g-lg-5">
         <div className="col-7 col-sm-4 col-lg-3 col-xxl-auto">
-          <MoviePoster src={title.poster} />
+          <MoviePoster key={title.uri} titleId={titleId} src={title.poster} />
         </div>
         <div className="col-12 col-sm">
           <h1 className="fw-bold text-uppercase text-break mb-3">{title.primaryTitle}</h1>
@@ -74,10 +74,11 @@ function TitleDetailsContent({ title, titleId }: { title: TitleDTO; titleId: str
           )}
         </div>
       </div>
-      {(title.titleType === 'tvSeries' || title.titleType === 'tvMiniSeries') && (
-        <ShowEpisodes key={titleId} showId={titleId} />
+      {import.meta.env.VITE_ENABLE_EPISODES === 'true' &&
+        (title.titleType === 'tvSeries' || title.titleType === 'tvMiniSeries') && (
+        <ShowEpisodes key={`episodes-${titleId}`} showId={titleId} />
       )}
-      <MovieCredits key={titleId} movieId={titleId} />
+      <MovieCredits key={`credits-${titleId}`} movieId={titleId} />
     </main>
   )
 }

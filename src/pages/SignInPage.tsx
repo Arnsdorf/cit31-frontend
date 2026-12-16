@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ApiError } from "../api/client";
 import { signIn } from "../api/account";
 
 function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
@@ -30,8 +31,10 @@ function SignInPage({ onLogin }: { onLogin: (token: string) => void }) {
           setPassword("");
           onLogin(result.token);
           setSuccess(true);
-        } catch {
-          setError("Sign in failed. Please try again.");
+        } catch (error) {
+          setError(error instanceof ApiError && error.status === 401
+            ? "Incorrect username or password. Check capitalization and try again."
+            : "Sign in failed. Please try again.");
         } finally {
           setLoading(false);
         }

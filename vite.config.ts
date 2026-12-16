@@ -4,6 +4,7 @@ import { defineConfig, loadEnv, type Connect } from 'vite'
 function tmdb(token: string): Connect.NextHandleFunction {
   return async (req, res, next) => {
     const match = /^\/tmdb\/(profile|portrait|credits)\/(nm\d{1,12})$/.exec(req.url ?? '')
+      ?? /^\/tmdb\/(poster)\/(tt\d{1,12})$/.exec(req.url ?? '')
     if (!match || req.method !== 'GET') return next()
     res.setHeader('Content-Type', 'application/json')
     if (!token) return res.end('null')
@@ -18,6 +19,15 @@ function tmdb(token: string): Connect.NextHandleFunction {
     }
 
     try {
+      if (match[1] === 'poster') {
+        type Result = { poster_path: string | null }
+        const data = await read<{ movie_results: Result[]; tv_results: Result[] }>(
+          'find/' + match[2] + '?external_source=imdb_id'
+        )
+        const title = data.movie_results[0] ?? data.tv_results[0]
+        res.setHeader('Cache-Control', 'private, max-age=3600')
+        return res.end(JSON.stringify(title?.poster_path ?? null))
+      }
       const result = await read<{ person_results: { id: number; profile_path?: string }[] }>('find/' + match[2] + '?external_source=imdb_id')
       const person = result.person_results?.[0]
       if (match[1] === 'credits') {

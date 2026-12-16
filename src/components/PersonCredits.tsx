@@ -18,7 +18,7 @@ async function getCredits(personId: string, signal: AbortSignal) {
   const response = await fetch('/tmdb/credits/' + encodeURIComponent(personId), { signal })
   if (!response.ok) throw new Error('Credits unavailable')
   const data: { cast: Credit[]; crew: Credit[] } | null = await response.json()
-  if (!data) throw new Error('Credits unavailable')
+  if (data === null) return null
 
   const titles = new Map<string, { credit: Credit; roles: Set<string>; date: string }>()
   for (const credit of [...data.cast, ...data.crew]) {
@@ -42,7 +42,7 @@ function Poster({ path }: { path: string | null }) {
 }
 
 export default function PersonCredits({ personId, children }: { personId: string; children?: ReactNode }) {
-  const [credits, setCredits] = useState<Awaited<ReturnType<typeof getCredits>> | null>()
+  const [credits, setCredits] = useState<Awaited<ReturnType<typeof getCredits>> | 'error'>()
   const [limit, setLimit] = useState(10)
 
   useEffect(() => {
@@ -50,19 +50,22 @@ export default function PersonCredits({ personId, children }: { personId: string
     const { signal } = controller
     getCredits(personId, signal)
       .then(data => { if (!signal.aborted) setCredits(data) })
-      .catch(() => { if (!signal.aborted) setCredits(null) })
+      .catch(() => { if (!signal.aborted) setCredits('error') })
     return () => controller.abort()
   }, [personId])
+
+  if (credits === null && !children) return null
+  const items = Array.isArray(credits) ? credits : []
 
   return (
     <section className="mb-5">
       <h2>Credits</h2>
       {credits === undefined && <p role="status">Loading credits…</p>}
-      {credits === null && <p role="alert">Could not load TMDB credits.</p>}
-      {credits?.length === 0 && <p>No credits available on TMDB.</p>}
-      {(credits === null || credits?.length === 0) && children}
+      {credits === 'error' && <p role="alert">Could not load TMDB credits.</p>}
+      {credits?.length === 0 && !children && <p>No credits available on TMDB.</p>}
+      {credits !== undefined && items.length === 0 && children}
       <ul className="list-unstyled">
-        {credits?.slice(0, limit).map(([key, { credit, roles, date }]) => (
+        {items.slice(0, limit).map(([key, { credit, roles, date }]) => (
           <li key={key} className="person-credit">
             <Poster path={credit.poster_path} />
             <div className="text-break">
@@ -79,7 +82,7 @@ export default function PersonCredits({ personId, children }: { personId: string
           </li>
         ))}
       </ul>
-      {credits && credits.length > limit && (
+      {items.length > limit && (
         <button type="button" className="btn btn-outline-secondary" onClick={() => setLimit(n => n + 10)}>
           Show more credits
         </button>

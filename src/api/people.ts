@@ -22,5 +22,6 @@ export function getCoPlayers(id: string, query: Pagination = {}, options?: Reque
 }
 
 export function getPersonWords(id: string, options?: RequestOptions) {
-  return request<{ word: string; frequency: number }[]>(`/api/people/${encodeURIComponent(id)}/words`, options)
+  return request<Page<{ word: string; frequency: number }>>(`/api/people/${encodeURIComponent(id)}/words`, options)
+    .then(page => page.items)
 }
