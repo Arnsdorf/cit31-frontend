@@ -14,6 +14,11 @@ export interface TitleDTO {
   creditsUri: string;
 }
 
+export interface EpisodeDTO extends TitleDTO {
+  seasonNumber: number | null
+  episodeNumber: number | null
+}
+
 export interface CreditDto {
   personUri: string;
   name: string | null;
@@ -109,5 +114,9 @@ export interface Page<T> {
   hasNextPage: boolean
   prevPageUri: string | null
   nextPageUri: string | null
+}
+export interface GenreDTO {
+  id: number;
+  name: string;
 }
 

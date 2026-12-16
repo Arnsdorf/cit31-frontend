@@ -1,6 +1,10 @@
 import { request, type RequestOptions } from './client'
 import type { CoPlayerDto, PersonDto, PersonSearchRow, Page, Pagination } from './types'
 
+export function getPersonId(uri: string) {
+  return /(?:^|\/)(nm\d+)\/?$/.exec(uri.split(/[?#]/, 1)[0])?.[1]
+}
+
 export function listPeople(query: Pagination = {}, options?: RequestOptions) {
   return request<Page<PersonDto>>('/api/people', { ...options, query })
 }
@@ -18,5 +22,6 @@ export function getCoPlayers(id: string, query: Pagination = {}, options?: Reque
 }
 
 export function getPersonWords(id: string, options?: RequestOptions) {
-  return request<{ word: string; frequency: number }[]>(`/api/people/${encodeURIComponent(id)}/words`, options)
+  return request<Page<{ word: string; frequency: number }>>(`/api/people/${encodeURIComponent(id)}/words`, options)
+    .then(page => page.items)
 }
