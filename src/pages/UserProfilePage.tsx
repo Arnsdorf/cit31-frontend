@@ -152,7 +152,7 @@ export default function UserProfilePage(props: UserProfilePage) {
             try {
                 const data = await getSearchHistory(props.token, {
                     signal: controller.signal
-                });
+                }, { page: searchPage, pageSize: 3 });
 
                 if (!controller.signal.aborted) {
                     setSearchHistory(data.items);

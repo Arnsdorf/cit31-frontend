@@ -44,12 +44,22 @@ export function saveRating(userId: number, id: string, score: number, token: str
   return request<void>(`/api/users/${userId}/ratings/${encodeURIComponent(id)}`, { ...options, method: 'PUT', token, body: { score } })
 }
 
+async function getProfilePage<T>(
+  path: `/api/${string}`, token: string, options: RequestOptions | undefined, query: Pagination,
+): Promise<Pick<Page<T>, 'items' | 'hasNextPage'>> {
+  const data = await request<T[] | Page<T>>(path, { ...options, token, query })
+  // The original endpoints return the full list and ignore pagination.
+  if (Array.isArray(data)) {
+    const { page = 1, pageSize = data.length } = query
+    const start = (page - 1) * pageSize
+    return { items: data.slice(start, start + pageSize), hasNextPage: start + pageSize < data.length }
+  }
+  if (!Array.isArray(data?.items)) throw new Error(`Invalid list response from ${path}`)
+  return { items: data.items, hasNextPage: data.hasNextPage ?? !!data.nextPageUri }
+}
+
 export function getBookmarks(token: string, options?: RequestOptions, query: Pagination = {}) {
-  return request<Page<BookmarkRow>>("/api/bookmarks", {
-    ...options,
-    token,
-    query
-  });
+  return getProfilePage<BookmarkRow>('/api/bookmarks', token, options, query)
 }
 
 export function addBookmark(kind: 'titles' | 'people', id: string, token: string, options?: RequestOptions) {
@@ -61,19 +71,11 @@ export function deleteBookmark(id: number, token: string, options?: RequestOptio
 }
 
 export function getRatingHistory(token: string, options?: RequestOptions, query: Pagination = {}) {
-  return request<Page<RatingHistoryRow>>("/api/history/ratings", {
-    ...options,
-    token,
-    query
-  });
+  return getProfilePage<RatingHistoryRow>('/api/history/ratings', token, options, query)
 }
 
 export function getSearchHistory(token: string, options?: RequestOptions, query: Pagination = {}) {
-  return request<Page<SearchHistoryRow>>("/api/history/search", {
-    ...options,
-    token,
-    query
-  });
+  return getProfilePage<SearchHistoryRow>('/api/history/search', token, options, query)
 }
 
 //Im trying to get the username with the token payload. We're using this approach to

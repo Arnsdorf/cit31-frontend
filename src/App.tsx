@@ -8,12 +8,20 @@ import GenresPage from './pages/GenresPage'
 import SignInPage from './pages/SignInPage'
 import SignUpPage from './pages/SignUpPage'
 import UserProfilePage from './pages/UserProfilePage'
+import Navbar from './components/Navbar'
+import DirectoryPage from './pages/DirectoryPage'
+import TitleDetails from './components/TitleDetails'
 
 function App() {
   const [token, setToken] = useState<string | null>(null)
   const path = window.location.pathname.replace(/\/$/, '')
   const [, route, titleId] = /^\/(film|serie)\/(tt\d+)\/?$/.exec(window.location.pathname) ?? []
   let page = <HomePage />
+  if (path === '/film' || path === '/serie') page = <HomePage kind={path === '/film' ? 'movie' : 'show'} />
+  if (path === '/person') page = <DirectoryPage />
+  if (path === '/search') page = <DirectoryPage query={new URLSearchParams(location.search).get('q')?.trim() ?? ''} />
+  const id = /^\/title\/(tt\d+)$/.exec(path)?.[1]
+  if (id) page = <TitleDetails titleId={id} />
   if (path === '/genrer') page = <GenresPage />
   if (path === '/opret') page = <SignUpPage />
   if (path === '/profil') {
@@ -28,6 +36,7 @@ function App() {
 
   return (
     <AppErrorBoundary>
+      <Navbar signedIn={!!token} />
       {page}
     </AppErrorBoundary>
   )

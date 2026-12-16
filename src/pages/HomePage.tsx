@@ -3,10 +3,10 @@ import Alert from 'react-bootstrap/Alert'
 import Container from 'react-bootstrap/Container'
 import ListGroup from 'react-bootstrap/ListGroup'
 import { listTitles } from '../api/movies'
-import { getTitleHref } from '../api/titleKind'
+import { getTitleHref, getTitleKind } from '../api/titleKind'
 import type { TitleDTO } from '../api/types'
 
-export default function HomePage() {
+export default function HomePage({ kind }: { kind?: 'movie' | 'show' }) {
   const [titles, setTitles] = useState<TitleDTO[] | null>(null)
   const [error, setError] = useState(false)
   const [page, setPage] = useState(1)
@@ -17,7 +17,7 @@ export default function HomePage() {
   useEffect(() => {
     const controller = new AbortController()
 
-    listTitles({ page, pageSize: 10 }, { signal: controller.signal })
+    listTitles({ page, pageSize: kind ? 50 : 10 }, { signal: controller.signal })
       .then(({ items, prevPageUri, nextPageUri }) => {
         // så et gammelt svar ikke overskriver den nye side
         if (controller.signal.aborted) return
@@ -26,7 +26,7 @@ export default function HomePage() {
         )) {
           throw new Error('Ugyldigt titelsvar')
         }
-        setTitles(items)
+        setTitles(kind ? items.filter(item => getTitleKind(item.titleType) === kind) : items)
         setHasPrevious(prevPageUri !== null)
         setHasNext(nextPageUri !== null)
       })
@@ -35,17 +35,11 @@ export default function HomePage() {
       })
 
     return () => controller.abort()
-  }, [page, retry])
+  }, [page, retry, kind])
 
   return (
     <Container as="main" fluid className="p-4">
-      <h1 className="h4 fw-semibold mb-4">CIT31</h1>
-      <nav className="d-flex gap-3 mb-4">
-        <a href="/genrer">Genrer</a>
-        <a href="/profil">Log ind på din profil</a>
-        <a href="/opret">Opret bruger</a>
-      </nav>
-      <h2 className="h5">Titler</h2>
+      <h1 className="h4 fw-semibold mb-4">{kind === 'movie' ? 'Movies' : kind === 'show' ? 'TV Shows' : 'Titler'}</h1>
       {error && <Alert variant="danger">
         Titlerne kunne ikke hentes.
         <button type="button" onClick={() => {
@@ -55,7 +49,7 @@ export default function HomePage() {
         }}>Prøv igen</button>
       </Alert>}
       {!error && titles === null && <p role="status">Henter titler…</p>}
-      {titles?.length === 0 && <p>Der er ingen titler at vise.</p>}
+      {titles?.length === 0 && <p>Ingen match på denne side.</p>}
       {!!titles?.length && (
         <ListGroup as="ul">
           {titles.map(title => {

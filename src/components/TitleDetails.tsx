@@ -10,7 +10,7 @@ import MovieRating from './MovieRating'
 import ShowEpisodes from './ShowEpisodes'
 import './MovieDetails.css'
 
-export default function TitleDetails({ titleId, kind }: { titleId: string; kind: 'movie' | 'show' }) {
+export default function TitleDetails({ titleId, kind }: { titleId: string; kind?: 'movie' | 'show' }) {
   const [title, setTitle] = useState<TitleDTO | null>()
   const [error, setError] = useState(false)
 
@@ -19,7 +19,7 @@ export default function TitleDetails({ titleId, kind }: { titleId: string; kind:
 
     getTitle(titleId, { signal: controller.signal })
       .then(item => {
-        if (!controller.signal.aborted) setTitle(getTitleKind(item.titleType) === kind ? item : null)
+        if (!controller.signal.aborted) setTitle(!kind || getTitleKind(item.titleType) === kind ? item : null)
       })
       .catch(error => {
         if (controller.signal.aborted) return
@@ -31,13 +31,14 @@ export default function TitleDetails({ titleId, kind }: { titleId: string; kind:
   }, [titleId, kind])
 
   if (title) return <TitleDetailsContent title={title} titleId={titleId} />
+  const label = kind ?? 'title'
 
   return (
     <main className="container-fluid min-vh-100 bg-body-tertiary px-3 px-md-5 py-5 font-monospace">
       <a href="/" className="btn btn-outline-secondary mb-4">‹ Go back</a>
-      {error ? <p role="alert" className="text-danger">The {kind} could not be loaded.</p> : (
+      {error ? <p role="alert" className="text-danger">The {label} could not be loaded.</p> : (
         <p role="status" className="text-body-secondary">
-          {title === null ? `The ${kind} was not found.` : `Loading ${kind}…`}
+          {title === null ? `The ${label} was not found.` : `Loading ${label}…`}
         </p>
       )}
     </main>

@@ -9,6 +9,12 @@ export default function GenresPage() {
     const [error, setError] = useState<boolean>(false);
 
     useEffect(() => {
+        if (!loading && location.hash) {
+            document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "center" });
+        }
+    }, [loading]);
+
+    useEffect(() => {
         async function loadGenres() {
             try {
                 const data = await getGenres();
@@ -49,7 +55,7 @@ export default function GenresPage() {
 
             <Row xs={1} sm={2} md={3} className="g-3">
                 {genres.map(genre => (
-                    <Col key={genre.id}>
+                    <Col key={genre.id} id={`genre-${genre.id}`}>
                         <Card className="text-center h-100 bg-light">
                             <Card.Body>
                                 {genre.name}
