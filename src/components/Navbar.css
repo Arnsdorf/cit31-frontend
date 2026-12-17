@@ -12,8 +12,8 @@
   border-bottom: 1px solid #d5dae2;
   font: 500 14px/1.5 system-ui, sans-serif;
 }
-.cit-nav a { color: #485569; text-decoration: none; }
-.cit-nav a:hover { color: #125cc2; }
+.cit-nav a { color: #000; text-decoration: none; }
+.cit-nav a:hover { color: #000; text-decoration: underline; }
 .cit-nav .cit-brand { color: #111827; font-size: 16px; font-weight: 750; }
 .cit-links { display: flex; gap: clamp(16px, 2vw, 36px); white-space: nowrap; }
 .cit-nav form {

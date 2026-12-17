@@ -37,3 +37,12 @@ through vite.config.ts. Static deployments need equivalent server routes.
 The same proxy serves /tmdb/credits/:imdbId and /tmdb/poster/:imdbId.
 Without a token the app falls back to Wikimedia portraits and omits biographies.
 Person pages then show only the local credit for the title the visitor came from.
+## Local database and startup
+
+Use a separate local PostgreSQL database for this project. The IMDb, OMDb and word-index data files are not included in this repository. Import the original IMDb, OMDb and word-index dumps into a new empty database, then run the supplied movie schema, framework schema and functions SQL in that order. The movie schema contains destructive statements, so run it only against the new local database.
+
+In the backend's Git-ignored `.env`, set `DB_HOST=127.0.0.1`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, a strong random `JWT_SECRET`, `PORT=3004` and `FRONTEND_ORIGIN=http://127.0.0.1:5182`. Set `PGSSLMODE=disable` only for a trusted local PostgreSQL connection. Use the SSL settings required by your provider for any remote database. Start the backend with `npm ci` and `npm run dev`.
+
+In the frontend's Git-ignored `.env.local`, set `VITE_API_ORIGIN=http://127.0.0.1:3004`. Run `npm ci`, then `npm run dev -- --host 127.0.0.1 --port 5182 --strictPort` and open `http://127.0.0.1:5182/`. The matching backend branch is `Sandra-frontend-support`.
+
+Top Rated uses the existing average ratings. Trending counts the stored user ratings from the past seven days and can be empty in a new database. The login token is stored in sessionStorage and survives page reloads.

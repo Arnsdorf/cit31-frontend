@@ -1,4 +1,5 @@
-﻿import AppErrorBoundary from './components/AppErrorBoundary'
+import TitleListPage from './pages/TitleListPage'
+import AppErrorBoundary from './components/AppErrorBoundary'
 import HomePage from './pages/HomePage'
 import PersonDetailsPage from './pages/PersonDetailsPage'
 import MovieDetailsPage from './pages/MovieDetailsPage'
@@ -27,7 +28,7 @@ function App() {
   const path = window.location.pathname.replace(/\/$/, '')
   const [, route, titleId] = /^\/(film|serie)\/(tt\d+)\/?$/.exec(window.location.pathname) ?? []
   let page = <HomePage />
-  if (path === '/film' || path === '/serie') page = <HomePage kind={path === '/film' ? 'movie' : 'show'} />
+  if (path === '/film' || path === '/serie') page = <TitleListPage kind={path === '/film' ? 'movie' : 'show'} />
   if (path === '/person') page = <DirectoryPage />
   if (path === '/search') page = <DirectoryPage query={new URLSearchParams(location.search).get('q')?.trim() ?? ''} />
   const id = /^\/title\/(tt\d+)$/.exec(path)?.[1]
