@@ -17,6 +17,29 @@ const trailers = [
   '/assets/trailers/ScreenRecording_12-15-2026 12-20-50_1.mp4',
 ]
 
+function TitleCard({ title }: { title: TitleDTO }) {
+  const [failed, setFailed] = useState(false)
+  const href = getTitleHref(title.uri, title.titleType)
+
+  return (
+    <Card className="h-100 rounded-0">
+      <div className="bg-light" style={{ aspectRatio: '2 / 3' }}>
+        {title.poster && title.poster !== 'N/A' && !failed
+          ? <img className="w-100 h-100 object-fit-cover" src={title.poster} alt={`Poster for ${title.primaryTitle}`} onError={() => setFailed(true)} />
+          : <div className="w-100 h-100 d-flex align-items-center justify-content-center text-center text-secondary">No poster available</div>}
+      </div>
+      <Card.Body className="p-2">
+        <Card.Title className="fs-6">
+          {href ? <a className="stretched-link text-black" href={href}>{title.primaryTitle}</a> : title.primaryTitle}
+        </Card.Title>
+        <Card.Text>{title.titleType}</Card.Text>
+        {title.startYear != null && <Card.Text>{title.startYear}</Card.Text>}
+        {title.averageRating != null && <Card.Text>Rating: {title.averageRating}</Card.Text>}
+      </Card.Body>
+    </Card>
+  )
+}
+
 export default function HomePage() {
   const [trailer, setTrailer] = useState(0)
   const [paused, setPaused] = useState(true)
@@ -151,18 +174,7 @@ export default function HomePage() {
       {trending !== null && <Row className="g-3 mb-4 flex-nowrap overflow-auto">
         {trending.map(title => (
           <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
-            <Card className="h-100 rounded-0">
-              {title.poster && <Card.Img variant="top" style={{ aspectRatio: '2 / 3', objectFit: 'cover' }} src={title.poster} alt={`Poster for ${title.primaryTitle}`} />}
-              <Card.Body className="p-2">
-                <Card.Title className="fs-6">
-                    {getTitleHref(title.uri, title.titleType)
-                      ? <a className="stretched-link text-black" href={getTitleHref(title.uri, title.titleType)}>{title.primaryTitle}</a>
-                      : title.primaryTitle}
-                  </Card.Title>
-                {title.startYear != null && <Card.Text>{title.startYear}</Card.Text>}
-                {title.averageRating != null && <Card.Text>Rating: {title.averageRating}</Card.Text>}
-              </Card.Body>
-            </Card>
+            <TitleCard title={title} />
           </Col>
         ))}
       </Row>}
@@ -174,18 +186,7 @@ export default function HomePage() {
         <Row className="g-3 mb-4 flex-nowrap overflow-auto">
           {topMovies.map(title => (
             <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
-              <Card className="h-100 rounded-0">
-                {title.poster && <Card.Img variant="top" style={{ aspectRatio: '2 / 3', objectFit: 'cover' }} src={title.poster} alt={`Poster for ${title.primaryTitle}`} />}
-                <Card.Body className="p-2">
-                  <Card.Title className="fs-6">
-                    {getTitleHref(title.uri, title.titleType)
-                      ? <a className="stretched-link text-black" href={getTitleHref(title.uri, title.titleType)}>{title.primaryTitle}</a>
-                      : title.primaryTitle}
-                  </Card.Title>
-                  {title.startYear != null && <Card.Text>{title.startYear}</Card.Text>}
-                  {title.averageRating != null && <Card.Text>Rating: {title.averageRating}</Card.Text>}
-                </Card.Body>
-              </Card>
+              <TitleCard title={title} />
             </Col>
           ))}
         </Row>
@@ -196,18 +197,7 @@ export default function HomePage() {
         <Row className="g-3 mb-4 flex-nowrap overflow-auto">
           {topShows.map(title => (
             <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
-              <Card className="h-100 rounded-0">
-                {title.poster && <Card.Img variant="top" style={{ aspectRatio: '2 / 3', objectFit: 'cover' }} src={title.poster} alt={`Poster for ${title.primaryTitle}`} />}
-                <Card.Body className="p-2">
-                  <Card.Title className="fs-6">
-                    {getTitleHref(title.uri, title.titleType)
-                      ? <a className="stretched-link text-black" href={getTitleHref(title.uri, title.titleType)}>{title.primaryTitle}</a>
-                      : title.primaryTitle}
-                  </Card.Title>
-                  {title.startYear != null && <Card.Text>{title.startYear}</Card.Text>}
-                  {title.averageRating != null && <Card.Text>Rating: {title.averageRating}</Card.Text>}
-                </Card.Body>
-              </Card>
+              <TitleCard title={title} />
             </Col>
           ))}
         </Row>
@@ -227,19 +217,7 @@ export default function HomePage() {
         <Row className="g-3 mb-4 flex-nowrap overflow-auto">
           {titles.map(title => (
             <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
-              <Card className="h-100 rounded-0">
-                {title.poster && <Card.Img variant="top" style={{ aspectRatio: '2 / 3', objectFit: 'cover' }} src={title.poster} alt={`Poster for ${title.primaryTitle}`} />}
-                <Card.Body className="p-2">
-                  <Card.Title className="fs-6">
-                    {getTitleHref(title.uri, title.titleType)
-                      ? <a className="stretched-link text-black" href={getTitleHref(title.uri, title.titleType)}>{title.primaryTitle}</a>
-                      : title.primaryTitle}
-                  </Card.Title>
-                  <Card.Text>{title.titleType}</Card.Text>
-                  {title.startYear != null && <Card.Text>{title.startYear}</Card.Text>}
-                  {title.averageRating != null && <Card.Text>Rating: {title.averageRating}</Card.Text>}
-                </Card.Body>
-              </Card>
+              <TitleCard title={title} />
             </Col>
           ))}
         </Row>
