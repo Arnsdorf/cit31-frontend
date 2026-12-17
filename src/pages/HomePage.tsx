@@ -109,7 +109,7 @@ export default function HomePage() {
     // stopper hentningen når siden skifter
     const controller = new AbortController()
 
-    listTitles({ page, pageSize: 10 }, { signal: controller.signal })
+    listTitles({ page, pageSize: 8 }, { signal: controller.signal })
       .then(({ items, prevPageUri, nextPageUri }) => {
         // så et gammelt svar ikke overskriver den nye side
         if (controller.signal.aborted) return
