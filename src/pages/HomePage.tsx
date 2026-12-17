@@ -10,11 +10,11 @@ import { getTitleHref } from '../api/titleKind'
 import type { TitleDTO } from '../api/types'
 
 const trailers = [
-  '/assets/trailers/ScreenRecording_12-15-2026 12-06-14_1.mov',
-  '/assets/trailers/ScreenRecording_12-15-2026 12-09-04_1.mov',
-  '/assets/trailers/ScreenRecording_12-15-2026 12-13-29_1.mov',
-  '/assets/trailers/ScreenRecording_12-15-2026 12-16-35_1.mov',
-  '/assets/trailers/ScreenRecording_12-15-2026 12-20-50_1.mov',
+  '/assets/trailers/ScreenRecording_12-15-2026 12-06-14_1.mp4',
+  '/assets/trailers/ScreenRecording_12-15-2026 12-09-04_1.mp4',
+  '/assets/trailers/ScreenRecording_12-15-2026 12-13-29_1.mp4',
+  '/assets/trailers/ScreenRecording_12-15-2026 12-16-35_1.mp4',
+  '/assets/trailers/ScreenRecording_12-15-2026 12-20-50_1.mp4',
 ]
 
 export default function HomePage() {
