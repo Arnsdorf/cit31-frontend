@@ -10,7 +10,7 @@ export function listPeople(query: Pagination = {}, options?: RequestOptions) {
 }
 
 export function getPerson(id: string, options?: RequestOptions) {
-  return request<PersonDto>(`/api/people/${encodeURIComponent(id)}`, options)
+  return request<Page<PersonSearchRow>>(`/api/people/${encodeURIComponent(id)}`, options)
 }
 
 export function searchPeople(name: string, options?: RequestOptions) {
