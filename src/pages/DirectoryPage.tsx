@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { getPersonId, listPeople } from '../api/people'
 import { searchDirectory, type Group } from '../api/directorySearch'
+import { TokenContext } from '../TokenContext'
 
 async function people(page: number, signal: AbortSignal) {
   const data = await listPeople(
@@ -25,6 +26,9 @@ async function people(page: number, signal: AbortSignal) {
 
 export default function DirectoryPage({ query }: { query?: string }) {
 
+  // Get the authenticated user's token
+  const token = useContext(TokenContext)
+
   const page = Math.max(
       1,
       Number.parseInt(
@@ -45,9 +49,10 @@ export default function DirectoryPage({ query }: { query?: string }) {
     const controller = new AbortController()
     const { signal } = controller
 
+    // Include the token when submitting a search
     const request = query === undefined
         ? people(page, signal)
-        : searchDirectory(query, signal)
+        : searchDirectory(query, signal, token ?? undefined)
 
     request.then(result => {
       if (!signal.aborted) setData(result)
@@ -63,7 +68,7 @@ export default function DirectoryPage({ query }: { query?: string }) {
 
     return () => controller.abort()
 
-  }, [page, query])
+  }, [page, query, token])
 
   return (
       <main className="container py-4">

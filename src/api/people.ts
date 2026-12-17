@@ -10,11 +10,11 @@ export function listPeople(query: Pagination = {}, options?: RequestOptions) {
 }
 
 export function getPerson(id: string, options?: RequestOptions) {
-  return request<Page<PersonSearchRow>>(`/api/people/${encodeURIComponent(id)}`, options)
+  return request<PersonDto>(`/api/people/${encodeURIComponent(id)}`, options)
 }
 
 export function searchPeople(name: string, options?: RequestOptions) {
-  return request<PersonSearchRow[]>('/api/people/search', { ...options, query: { name } })
+  return request<Page<PersonSearchRow>>('/api/people/search', { ...options, query: { name } })
 }
 
 export function getCoPlayers(id: string, query: Pagination = {}, options?: RequestOptions) {

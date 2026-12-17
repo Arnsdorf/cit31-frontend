@@ -14,10 +14,16 @@ export type Group = {
 
 export async function searchDirectory(
     query: string,
-    signal: AbortSignal
+    signal: AbortSignal,
+    token?: string
 ) {
     const results = await Promise.allSettled([
-        searchTitles(query, { signal }).then(data =>
+
+        // Send the token when an authenticated user submits a search
+        searchTitles(query, {
+            signal,
+            ...(token ? { token } : {})
+        }).then(data =>
             data.items.map(row => ({
                 name: row.primaryTitle,
                 href: `/title/${row.tconst}`

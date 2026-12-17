@@ -9,7 +9,19 @@ import type { SearchHistoryRow, } from "../api/types";
 import PaginationControls from "../components/PaginationControls";
 import ProfileMovieCard from "../components/ProfileMovieCard";
 
+// Format search history for display
+function formatSearchParameters(parameters: unknown): string {
+    if (
+        typeof parameters === "object" &&
+        parameters !== null &&
+        "search_string" in parameters &&
+        typeof parameters.search_string === "string"
+    ) {
+        return parameters.search_string;
+    }
 
+    return JSON.stringify(parameters) ?? "Unknown search";
+}
 interface UserProfilePage {
     token: string;
 }
@@ -333,7 +345,7 @@ export default function UserProfilePage(props: UserProfilePage) {
                     <Card key={search.search_id} className="mb-2">
                         <Card.Body>
                             <p className="fw-semibold mb-1">
-                                {JSON.stringify(search.search_parameters)}
+                                {formatSearchParameters(search.search_parameters)}
                             </p>
 
                             <p className="text-muted small mb-0">
