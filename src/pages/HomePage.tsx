@@ -22,19 +22,21 @@ function TitleCard({ title }: { title: TitleDTO }) {
   const href = getTitleHref(title.uri, title.titleType)
 
   return (
-    <Card className="h-100 rounded-0">
+    <Card className="h-100 border-0 rounded-0">
       <div className="bg-light" style={{ aspectRatio: '2 / 3' }}>
         {title.poster && title.poster !== 'N/A' && !failed
           ? <img className="w-100 h-100 object-fit-cover" src={title.poster} alt={`Poster for ${title.primaryTitle}`} onError={() => setFailed(true)} />
           : <div className="w-100 h-100 d-flex align-items-center justify-content-center text-center text-secondary">No poster available</div>}
       </div>
-      <Card.Body className="p-2">
-        <Card.Title className="fs-6">
+      <Card.Body className="pt-2 px-0 pb-0">
+        <Card.Text className="small d-flex justify-content-between mb-1">
+          <span>{title.averageRating != null ? `Rating: ${title.averageRating}` : ''}</span>
+          <span>{title.startYear ?? ''}</span>
+        </Card.Text>
+        <Card.Title className="fs-6 mb-1">
           {href ? <a className="stretched-link text-black" href={href}>{title.primaryTitle}</a> : title.primaryTitle}
         </Card.Title>
-        <Card.Text>{title.titleType}</Card.Text>
-        {title.startYear != null && <Card.Text>{title.startYear}</Card.Text>}
-        {title.averageRating != null && <Card.Text>Rating: {title.averageRating}</Card.Text>}
+        {title.genres?.length > 0 && <Card.Text className="small">{title.genres[0]}</Card.Text>}
       </Card.Body>
     </Card>
   )
@@ -133,10 +135,10 @@ export default function HomePage() {
   return (
     <div style={{ backgroundColor: '#FFF7FA', minHeight: '100vh' }}>
     <Container as="main" className="py-4 text-black">
-      <h1 className="h4 mb-4">citgruppe31</h1>
       <section className="mb-4 p-3 p-md-4" style={{ backgroundColor: '#FCE4EC' }}>
-        <h2 className="h4 mb-3">Trailers</h2>
-        <div className="ratio ratio-16x9 bg-black">
+        <Row className="align-items-center g-4">
+        <Col md={6}><h1 className="h4">Trailers</h1></Col>
+        <Col md={6}><div className="ratio ratio-16x9 bg-black">
           <div>
             <video
               ref={video}
@@ -165,8 +167,34 @@ export default function HomePage() {
               </Button>
             </div>
           </div>
-        </div>
+        </div></Col>
+        </Row>
       </section>
+      <div className="bg-white p-3 p-md-4">
+      <h2 id="movies" className="h5">Top Rated Movies</h2>
+      {topError && <Alert variant="danger" className="text-black">Top rated titles could not be loaded.</Alert>}
+      {!topError && topMovies === null && <p role="status">Loading top rated titles…</p>}
+      {topMovies !== null && <>
+        {topMovies.length === 0 && <p>No titles to show.</p>}
+        <Row className="g-3 mb-4 flex-nowrap overflow-auto">
+          {topMovies.map(title => (
+            <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
+              <TitleCard title={title} />
+            </Col>
+          ))}
+        </Row>
+      </>}
+      <h2 id="tv" className="h5">Top Rated TV Series</h2>
+      {topShows !== null && <>
+        {topShows.length === 0 && <p>No titles to show.</p>}
+        <Row className="g-3 mb-4 flex-nowrap overflow-auto">
+          {topShows.map(title => (
+            <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
+              <TitleCard title={title} />
+            </Col>
+          ))}
+        </Row>
+      </>}
       <h2 className="h5">Trending</h2>
       {trendingError && <Alert variant="danger" className="text-black">Trending titles could not be loaded.</Alert>}
       {!trendingError && trending === null && <p role="status">Loading trending titles…</p>}
@@ -178,30 +206,6 @@ export default function HomePage() {
           </Col>
         ))}
       </Row>}
-      {topError && <Alert variant="danger" className="text-black">Top rated titles could not be loaded.</Alert>}
-      {!topError && topMovies === null && <p role="status">Loading top rated titles…</p>}
-      {topMovies !== null && <>
-        <h2 className="h5">Top Rated Movies</h2>
-        {topMovies.length === 0 && <p>No titles to show.</p>}
-        <Row className="g-3 mb-4 flex-nowrap overflow-auto">
-          {topMovies.map(title => (
-            <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
-              <TitleCard title={title} />
-            </Col>
-          ))}
-        </Row>
-      </>}
-      {topShows !== null && <>
-        <h2 className="h5">Top Rated TV Shows</h2>
-        {topShows.length === 0 && <p>No titles to show.</p>}
-        <Row className="g-3 mb-4 flex-nowrap overflow-auto">
-          {topShows.map(title => (
-            <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
-              <TitleCard title={title} />
-            </Col>
-          ))}
-        </Row>
-      </>}
       <h2 className="h5">Titles</h2>
       {error && <Alert variant="danger" className="text-black">
         Titles could not be loaded.
@@ -232,7 +236,9 @@ export default function HomePage() {
           setPage(page + 1)
         }}>Next</Button>
       </div>
+      </div>
     </Container>
+    <footer className="border-top py-4"><Container><strong>CIT31</strong></Container></footer>
     </div>
   )
 }

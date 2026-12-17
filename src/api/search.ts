@@ -1,10 +1,10 @@
 import { request, type RequestOptions } from './client'
-import type { BestMatchSearchRow, RelatedWordRow, SearchResultRow, SimilarMovieRow, WeightedSearchRow } from './types'
+import type { BestMatchSearchRow, Page, RelatedWordRow, SearchResultRow, SimilarMovieRow, WeightedSearchRow } from './types'
 
 export type SearchFilters = Partial<Record<'title' | 'plot' | 'character' | 'person', string>>
 
 export function searchTitles(title: string, options?: RequestOptions & { token?: string }) {
-  return request<SearchResultRow[]>('/api/search/titles', { ...options, query: { title } })
+  return request<Page<SearchResultRow>>('/api/search/titles', { ...options, query: { title } })
 }
 
 export function searchWithFilters(query: SearchFilters, token: string, options?: RequestOptions) {

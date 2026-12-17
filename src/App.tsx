@@ -1,5 +1,8 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import AppErrorBoundary from './components/AppErrorBoundary'
+import Navbar from './components/Navbar'
+import TitleDetails from './components/TitleDetails'
+import SearchPage from './pages/SearchPage'
 import HomePage from './pages/HomePage'
 import SignInPage from './pages/SignInPage'
 import SignUpPage from './pages/SignUpPage'
@@ -29,13 +32,22 @@ function App() {
     event.preventDefault()
     window.history.pushState(null, '', link.href)
     setPath(window.location.pathname + window.location.search)
+    if (link.hash) requestAnimationFrame(() => document.getElementById(link.hash.slice(1))?.scrollIntoView())
+  }
+
+  function search(query: string) {
+    window.history.pushState(null, '', `/search?q=${encodeURIComponent(query)}`)
+    setPath(window.location.pathname + window.location.search)
   }
 
   const pathname = path.split('?')[0]
   const movie = /^\/film\/(tt\d+)\/?$/.exec(pathname)
   const show = /^\/serie\/(tt\d+)\/?$/.exec(pathname)
   const person = /^\/person\/(nm\d+)\/?$/.exec(pathname)
+  const title = /^\/title\/(tt\d+)\/?$/.exec(pathname)
   let page = <HomePage />
+  if (pathname === '/search') page = <SearchPage key={path} query={new URLSearchParams(path.split('?')[1]).get('q') ?? ''} />
+  if (title) page = <TitleDetails key={title[1]} titleId={title[1]} />
   if (pathname === '/opret') page = <SignUpPage />
   if (pathname === '/profil') page = token ? <UserProfilePage token={token} /> : <SignInPage onLogin={setToken} />
   if (movie) page = <MovieDetailsPage key={movie[1]} movieId={movie[1]} />
@@ -46,12 +58,7 @@ function App() {
     <AppErrorBoundary>
       <TokenContext.Provider value={token}>
         <div onClick={navigate}>
-          <nav className="p-3 border-bottom d-flex gap-3" aria-label="Main navigation">
-            <a className="text-black" href="/">Home</a>
-            <a className="text-black" href="/profil">{token ? 'Profile' : 'Sign in'}</a>
-            {!token && <a className="text-black" href="/opret">Register</a>}
-            {token && <button className="btn btn-dark btn-sm" type="button" onClick={() => setToken(null)}>Sign out</button>}
-          </nav>
+          <Navbar signedIn={Boolean(token)} onLogout={() => setToken(null)} onSearch={search} />
           {page}
         </div>
       </TokenContext.Provider>
