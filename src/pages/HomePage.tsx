@@ -57,7 +57,7 @@ export default function HomePage({ kind }: { kind?: 'movie' | 'show' }) {
           {titles.map(title => {
             const href = getTitleHref(title.uri, title.titleType)
             return (
-              <ListGroup.Item as="li" key={title.uri}>
+              <ListGroup.Item  as="li" key={title.uri}>
                 {href ? <a href={href} className="stretched-link">{title.primaryTitle}</a> : title.primaryTitle}
                 {' — '}{title.titleType}
                 {title.averageRating != null && <> — Rating: {title.averageRating}</>}
