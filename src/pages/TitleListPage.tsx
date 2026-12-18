@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import Alert from 'react-bootstrap/Alert'
 import Container from 'react-bootstrap/Container'
-import ListGroup from 'react-bootstrap/ListGroup'
+import Col from 'react-bootstrap/Col'
+import Row from 'react-bootstrap/Row'
+import TitleCard from '../components/TitleCard'
 import { listTitles } from '../api/movies'
-import { getTitleHref, getTitleKind } from '../api/titleKind'
+import { getTitleKind } from '../api/titleKind'
 import type { TitleDTO } from '../api/types'
 
 export default function TitleListPage({ kind }: { kind: 'movie' | 'show' }) {
@@ -51,18 +53,13 @@ export default function TitleListPage({ kind }: { kind: 'movie' | 'show' }) {
       {!error && titles === null && <p role="status">Henter titler…</p>}
       {titles?.length === 0 && <p>Ingen match på denne side.</p>}
       {!!titles?.length && (
-        <ListGroup as="ul">
-          {titles.map(title => {
-            const href = getTitleHref(title.uri, title.titleType)
-            return (
-              <ListGroup.Item as="li" key={title.uri}>
-                {href ? <a href={href} className="stretched-link">{title.primaryTitle}</a> : title.primaryTitle}
-                {' — '}{title.titleType}
-                {title.averageRating != null && <> — Rating: {title.averageRating}</>}
-              </ListGroup.Item>
-            )
-          })}
-        </ListGroup>
+        <Row as="ul" className="g-3 mb-4 list-unstyled">
+          {titles.map(title => (
+            <Col as="li" xs={6} sm={4} md={3} lg={2} key={title.uri}>
+              <TitleCard title={title} />
+            </Col>
+          ))}
+        </Row>
       )}
       <button disabled={titles === null || error || !hasPrevious} onClick={() => {
         setTitles(null)
