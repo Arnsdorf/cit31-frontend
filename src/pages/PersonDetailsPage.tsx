@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { TokenContext } from '../TokenContext'
 import { ApiError } from '../api/client'
 import { getTitle, getTitleCredits } from '../api/movies'
 import { getCoPlayers, getPerson, getPersonId, getPersonWords } from '../api/people'
@@ -131,13 +132,15 @@ function Profile({ person, personId, titleId }: { person: PersonDto; personId: s
 }
 
 function TitleCredit({ titleId, personId }: { titleId: string; personId: string }) {
+  const token = useContext(TokenContext)
   const [credit, setCredit] = useState<{ title: TitleDTO; roles: string } | null>()
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
-    Promise.all([getTitle(titleId, { signal }), getTitleCredits(titleId, { signal })])
+    const options = { signal, token: token ?? undefined }
+    Promise.all([getTitle(titleId, options), getTitleCredits(titleId, options)])
       .then(([title, credits]) => {
         if (signal.aborted) return
         const matches = credits.filter(row => getPersonId(row.personUri) === personId)
@@ -148,9 +151,13 @@ function TitleCredit({ titleId, personId }: { titleId: string; personId: string 
         })
         setCredit(matches.length ? { title, roles: [...new Set(roles)].join(', ') } : null)
       })
-      .catch(() => { if (!signal.aborted) setFailed(true) })
+      .catch(error => {
+        if (signal.aborted) return
+        if (error instanceof ApiError && error.status === 403) setCredit(null)
+        else setFailed(true)
+      })
     return () => controller.abort()
-  }, [personId, titleId])
+  }, [personId, titleId, token])
 
   if (failed) return <p role="alert">Could not load title credit.</p>
   if (credit === undefined) return <p role="status">Loading credit…</p>

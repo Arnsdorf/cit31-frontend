@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { TokenContext } from '../TokenContext'
 import { ApiError } from '../api/client'
 import { getTitle } from '../api/movies'
 import { getTitleKind } from '../api/titleKind'
@@ -12,23 +13,24 @@ import './MovieDetails.css'
 
 export default function TitleDetails({ titleId, kind }: { titleId: string; kind?: 'movie' | 'show' }) {
   const [title, setTitle] = useState<TitleDTO | null>()
-  const [error, setError] = useState(false)
+  const token = useContext(TokenContext)
+  const [error, setError] = useState<'hidden' | 'failed'>()
 
   useEffect(() => {
     const controller = new AbortController()
 
-    getTitle(titleId, { signal: controller.signal })
+    getTitle(titleId, { signal: controller.signal, token: token ?? undefined })
       .then(item => {
         if (!controller.signal.aborted) setTitle(!kind || getTitleKind(item.titleType) === kind ? item : null)
       })
       .catch(error => {
         if (controller.signal.aborted) return
         if (error instanceof ApiError && error.status === 404) setTitle(null)
-        else setError(true)
+        else setError(error instanceof ApiError && error.status === 403 ? 'hidden' : 'failed')
       })
 
     return () => controller.abort()
-  }, [titleId, kind])
+  }, [titleId, kind, token])
 
   if (title) return <TitleDetailsContent title={title} titleId={titleId} />
   const label = kind ?? 'title'
@@ -36,7 +38,9 @@ export default function TitleDetails({ titleId, kind }: { titleId: string; kind?
   return (
     <main className="container-fluid min-vh-100 bg-body-tertiary px-3 px-md-5 py-5 font-monospace">
       <a href="/" className="btn btn-outline-secondary mb-4">‹ Go back</a>
-      {error ? <p role="alert" className="text-danger">The {label} could not be loaded.</p> : (
+      {error === 'hidden' ? (
+        <p role="status">This title is hidden by your adult content preference. <a href="/profil#preferences-heading">Change your preference</a></p>
+      ) : error ? <p role="alert" className="text-danger">The {label} could not be loaded.</p> : (
         <p role="status" className="text-body-secondary">
           {title === null ? `The ${label} was not found.` : `Loading ${label}…`}
         </p>

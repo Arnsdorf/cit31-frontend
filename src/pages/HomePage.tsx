@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { TokenContext } from '../TokenContext'
 import Alert from 'react-bootstrap/Alert'
 import Container from 'react-bootstrap/Container'
 import ListGroup from 'react-bootstrap/ListGroup'
@@ -8,6 +9,7 @@ import type { TitleDTO } from '../api/types'
 
 export default function HomePage({ kind }: { kind?: 'movie' | 'show' }) {
   const [titles, setTitles] = useState<TitleDTO[] | null>(null)
+  const token = useContext(TokenContext)
   const [error, setError] = useState(false)
   const [page, setPage] = useState(1)
   const [retry, setRetry] = useState(0)
@@ -17,7 +19,7 @@ export default function HomePage({ kind }: { kind?: 'movie' | 'show' }) {
   useEffect(() => {
     const controller = new AbortController()
 
-    listTitles({ page, pageSize: kind ? 50 : 10 }, { signal: controller.signal })
+    listTitles({ page, pageSize: kind ? 50 : 10 }, { signal: controller.signal, token: token ?? undefined })
       .then(({ items, prevPageUri, nextPageUri }) => {
         // så et gammelt svar ikke overskriver den nye side
         if (controller.signal.aborted) return
@@ -35,7 +37,7 @@ export default function HomePage({ kind }: { kind?: 'movie' | 'show' }) {
       })
 
     return () => controller.abort()
-  }, [page, retry, kind])
+  }, [page, retry, kind, token])
 
   return (
     <Container as="main" fluid className="p-4">

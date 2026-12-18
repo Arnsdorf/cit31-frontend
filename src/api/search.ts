@@ -4,9 +4,10 @@ import type { BestMatchSearchRow, RelatedWordRow, SearchResultRow, SimilarMovieR
 
 export type SearchFilters = Partial<Record<'title' | 'plot' | 'character' | 'person', string>>
 
-export function searchTitles(title: string, options?: RequestOptions & { token?: string }) {
-  return request<Page<SearchResultRow>>('/api/search/titles', { ...options, query: { title } }
-  )
+export function searchTitles(title: string, options?: RequestOptions, suggestion = false) {
+  return request<Page<SearchResultRow>>('/api/search/titles', {
+    ...options, query: { title, suggestion: suggestion ? 'true' : undefined },
+  })
 }
 
 export function searchWithFilters(query: SearchFilters, token: string, options?: RequestOptions) {

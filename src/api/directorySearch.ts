@@ -15,15 +15,13 @@ export type Group = {
 export async function searchDirectory(
     query: string,
     signal: AbortSignal,
-    token?: string
+    token?: string,
+    mode: 'submitted' | 'suggestion' = 'submitted'
 ) {
     const results = await Promise.allSettled([
 
-        // Send the token when an authenticated user submits a search
-        searchTitles(query, {
-            signal,
-            ...(token ? { token } : {})
-        }).then(data =>
+        // Both searches use the account preference. Only submitted searches enter history.
+        searchTitles(query, { signal, token }, mode === 'suggestion').then(data =>
             data.items.map(row => ({
                 name: row.primaryTitle,
                 href: `/title/${row.tconst}`

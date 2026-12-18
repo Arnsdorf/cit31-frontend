@@ -1,10 +1,10 @@
-import { Container, Card } from "react-bootstrap";
-import { useState, useEffect } from "react";
+import { Container, Card, Form } from "react-bootstrap";
+import { useState, useEffect, useContext } from "react";
 import {getBookmarks, deleteBookmark} from "../api/account";
 import type { BookmarkRow } from "../api/types";
 import type { RatingHistoryRow } from "../api/types";
-import { getUser, getUserIdFromToken, getRatingHistory, getSearchHistory} from "../api/account";
-import type { UserProfile, } from "../api/account";
+import { getRatingHistory, getSearchHistory} from "../api/account";
+import { ContentPreferencesContext } from "../ContentPreferencesContext";
 import type { SearchHistoryRow, } from "../api/types";
 import PaginationControls from "../components/PaginationControls";
 import ProfileMovieCard from "../components/ProfileMovieCard";
@@ -26,6 +26,11 @@ interface UserProfilePage {
     token: string;
 }
 export default function UserProfilePage(props: UserProfilePage) {
+    const preferences = useContext(ContentPreferencesContext);
+    const user = preferences?.profile;
+    const [filterVersion, setFilterVersion] = useState(0);
+    const [bookmarkVersion, setBookmarkVersion] = useState(0);
+
     //bookmark consts//
     const [bookmarks, setBookmarks] = useState<BookmarkRow[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -49,38 +54,16 @@ export default function UserProfilePage(props: UserProfilePage) {
     const [searchPage, setSearchPage] = useState(1);
     const [searchHasNextPage, setSearchHasNextPage] = useState(false);
 
+    async function changeContentPreference(checked: boolean) {
+        if (!await preferences?.save(checked)) return;
 
-
-
-
-    const [user, setUser] = useState<UserProfile | null>(null);
-
-//useEffect for user display //
-    useEffect(() => {
-        const controller = new AbortController();
-
-        async function loadUser() {
-            try {
-                const id = getUserIdFromToken(props.token);
-
-                const data = await getUser(id, props.token, {
-                    signal: controller.signal
-                });
-
-                if (!controller.signal.aborted) {
-                    setUser(data);
-                }
-            } catch (error) {
-                if (!controller.signal.aborted) {
-                    console.error(error);
-                }
-            }
-        }
-
-        loadUser();
-
-        return () => controller.abort();
-    }, [props.token]);
+        // Filtering can reduce the page count. Leave search history on its current page.
+        setLoading(true);
+        setRatingsLoading(true);
+        setBookmarkPage(1);
+        setRatingPage(1);
+        setFilterVersion(version => version + 1);
+    }
 
     //this is the useeffect for loading bookmarks//
     useEffect(() => {
@@ -97,10 +80,14 @@ export default function UserProfilePage(props: UserProfilePage) {
                     { page: bookmarkPage, pageSize: 3 }
                 );
 
-            if (!controller.signal.aborted) {
-                setBookmarks(data.items);
-                setBookmarkHasNextPage(data.hasNextPage);
-            }
+                if (!controller.signal.aborted) {
+                    if (data.items.length === 0 && bookmarkPage > 1) {
+                        setBookmarkPage(bookmarkPage - 1);
+                    } else {
+                        setBookmarks(data.items);
+                        setBookmarkHasNextPage(data.hasNextPage);
+                    }
+                }
 
             } catch {
                 if (!controller.signal.aborted) {
@@ -116,7 +103,7 @@ export default function UserProfilePage(props: UserProfilePage) {
         loadBookmarks();
 
         return () => controller.abort();
-}, [props.token, bookmarkPage]);
+    }, [props.token, bookmarkPage, filterVersion, bookmarkVersion]);
 
     //this is the ratings useEffect//
     useEffect(() => {
@@ -151,7 +138,7 @@ export default function UserProfilePage(props: UserProfilePage) {
         loadRatings();
 
         return () => controller.abort();
-    }, [props.token, ratingPage]);
+    }, [props.token, ratingPage, filterVersion]);
 
     //this is the useeffect for searchhistory//
     useEffect(() => {
@@ -191,20 +178,7 @@ export default function UserProfilePage(props: UserProfilePage) {
     async function removeBookmark(id: number) {
         try {
             await deleteBookmark(id, props.token);
-
-            const data = await getBookmarks(
-                props.token,
-                undefined,
-                { page: bookmarkPage, pageSize: 3 }
-            );
-
-            if (data.items.length === 0 && bookmarkPage > 1) {
-                setBookmarkPage(bookmarkPage - 1);
-            } else {
-                setBookmarks(data.items);
-                setBookmarkHasNextPage(data.hasNextPage);
-            }
-
+            setBookmarkVersion(version => version + 1);
         } catch (error) {
             console.error(error);
         }
@@ -213,15 +187,54 @@ export default function UserProfilePage(props: UserProfilePage) {
     return (
         <Container className="py-4">
 
-            <Card className="bg-light mb-5">
+            <Card className="bg-light mb-4">
                 <Card.Body className="p-4">
-                    {user && (
-                        <h1 className="h3 fw-bold mb-0">
-                            Hello, {user.username}!
-                        </h1>
-                    )}
+                    <h1 className="h3 fw-bold mb-0">
+                        {user ? `Hello, ${user.username}!` : "My profile"}
+                    </h1>
                 </Card.Body>
             </Card>
+
+            <section className="mb-5" aria-labelledby="preferences-heading">
+                <h2 id="preferences-heading" className="h5 fw-bold border-bottom pb-3 mb-3">
+                    Preferences
+                </h2>
+                {preferences?.status === "loading" && <p role="status">Loading preferences...</p>}
+                {preferences?.status === "loadError" && (
+                    <div role="alert">
+                        Could not load your preferences.{" "}
+                        <button className="btn btn-link p-0" onClick={preferences.retry}>Try again</button>
+                    </div>
+                )}
+                {user && preferences && (
+                    <Card>
+                        <Card.Body>
+                            <Form.Check
+                                type="switch"
+                                id="hide-adult-content"
+                                className="fw-semibold"
+                                label="Hide adult content"
+                                aria-describedby="content-description"
+                                checked={user.hideAdultContent}
+                                disabled={preferences.status === "saving"}
+                                onChange={event => changeContentPreference(event.currentTarget.checked)}
+                            />
+                            <p id="content-description" className="text-muted small mt-1 mb-0">
+                                Hide adult titles from browsing, search, bookmarks and ratings. Your saved items are kept.
+                            </p>
+                            <div role="status" className="small text-muted">
+                                {preferences.status === "saving" && "Saving..."}
+                                {preferences.status === "saved" && "Preference saved."}
+                            </div>
+                            {preferences.status === "saveError" && (
+                                <p role="alert" className="text-danger small mt-2 mb-0">
+                                    Could not save your preference. Please try again.
+                                </p>
+                            )}
+                        </Card.Body>
+                    </Card>
+                )}
+            </section>
 
             <section className="mb-5">
 

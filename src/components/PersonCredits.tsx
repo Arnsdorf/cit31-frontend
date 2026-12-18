@@ -1,7 +1,9 @@
-﻿import { useEffect, useState, type ReactNode } from 'react'
+﻿import { useContext, useEffect, useState, type ReactNode } from 'react'
+import { ContentPreferencesContext } from '../ContentPreferencesContext'
 
 type Credit = {
   id: number
+  adult?: boolean
   media_type: 'movie' | 'tv'
   title?: string
   name?: string
@@ -42,6 +44,7 @@ function Poster({ path }: { path: string | null }) {
 }
 
 export default function PersonCredits({ personId, children }: { personId: string; children?: ReactNode }) {
+  const preferences = useContext(ContentPreferencesContext)
   const [credits, setCredits] = useState<Awaited<ReturnType<typeof getCredits>> | 'error'>()
   const [limit, setLimit] = useState(10)
 
@@ -55,14 +58,21 @@ export default function PersonCredits({ personId, children }: { personId: string
   }, [personId])
 
   if (credits === null && !children) return null
-  const items = Array.isArray(credits) ? credits : []
+  // TMDB supplies its own flag. Wait for the account preference before showing external titles.
+  const hideAdult = preferences === null ? false : preferences.profile?.hideAdultContent
+  const items = Array.isArray(credits) && hideAdult !== undefined
+    ? credits.filter(([, item]) => !hideAdult || item.credit.adult === false)
+    : []
 
   return (
     <section className="mb-5">
       <h2>Credits</h2>
-      {credits === undefined && <p role="status">Loading credits…</p>}
+      {(credits === undefined || preferences?.status === 'loading') && <p role="status">Loading credits…</p>}
+      {preferences?.status === 'loadError' && (
+        <p role="alert">Could not load preferences. <button className="btn btn-link p-0" onClick={preferences.retry}>Try again</button></p>
+      )}
       {credits === 'error' && <p role="alert">Could not load TMDB credits.</p>}
-      {credits?.length === 0 && !children && <p>No credits available on TMDB.</p>}
+      {Array.isArray(credits) && hideAdult !== undefined && !items.length && !children && <p>No visible credits.</p>}
       {credits !== undefined && items.length === 0 && children}
       <ul className="list-unstyled">
         {items.slice(0, limit).map(([key, { credit, roles, date }]) => (

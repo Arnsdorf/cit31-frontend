@@ -12,6 +12,7 @@ import Navbar from './components/Navbar'
 import DirectoryPage from './pages/DirectoryPage'
 import TitleDetails from './components/TitleDetails'
 import { TokenContext } from './TokenContext'
+import ContentPreferencesProvider from './components/ContentPreferencesProvider'
 
 function App() {
   const [token, setToken] = useState(() => sessionStorage.getItem('cit31.token'))
@@ -44,10 +45,18 @@ function App() {
   if (titleId && route === 'film') page = <MovieDetailsPage key={titleId} movieId={titleId} />
   if (titleId && route === 'serie') page = <ShowDetailsPage key={titleId} showId={titleId} />
 
+  const content = (
+    <>
+      <Navbar signedIn={!!token} onLogout={logout} />
+      {page}
+    </>
+  )
+
   return (
     <AppErrorBoundary>
-      <Navbar signedIn={!!token} onLogout={logout} />
-      <TokenContext.Provider value={token}>{page}</TokenContext.Provider>
+      <TokenContext.Provider value={token}>
+        {token ? <ContentPreferencesProvider token={token}>{content}</ContentPreferencesProvider> : content}
+      </TokenContext.Provider>
     </AppErrorBoundary>
   )
 }

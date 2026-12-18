@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
+import { TokenContext } from '../TokenContext'
 import Dropdown from 'react-bootstrap/Dropdown'
 import { searchDirectory, type Group } from '../api/directorySearch'
 import { getPersonPortraits, type Portrait } from '../api/portraits'
@@ -13,6 +14,7 @@ export default function Navbar(
     }
 ) {
   const search = useRef<HTMLInputElement>(null)
+  const token = useContext(TokenContext)
 
   // Search suggestion states
   const [query, setQuery] = useState(
@@ -60,7 +62,9 @@ export default function Navbar(
       try {
         const data = await searchDirectory(
             query.trim(),
-            controller.signal
+            controller.signal,
+            token ?? undefined,
+            'suggestion'
         )
 
         if (controller.signal.aborted) return
@@ -104,7 +108,7 @@ export default function Navbar(
       controller.abort()
     }
 
-  }, [query, isSearchOpen])
+  }, [query, isSearchOpen, token])
 
   return (
       <nav className="cit-nav" aria-label="Main">
@@ -126,6 +130,7 @@ export default function Navbar(
             onBlur={event => {
               if (!event.currentTarget.contains(event.relatedTarget)) {
                 setIsSearchOpen(false)
+                setSuggestions(null)
               }
             }}
             onKeyDown={event => {

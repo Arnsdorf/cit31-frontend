@@ -15,6 +15,7 @@ export interface Credentials {
 export interface UserProfile {
   uri: string
   username: string
+  hideAdultContent: boolean
   bookmarksUri: string
   searchHistoryUri: string
   ratingHistoryUri: string
@@ -34,6 +35,10 @@ export function getUser(id: number, token: string, options?: RequestOptions) {
 
 export function updateUsername(id: number, username: string, token: string, options?: RequestOptions) {
   return request<UserProfile>(`/api/users/${id}`, { ...options, method: 'PATCH', token, body: { username } })
+}
+
+export function updateContentPreference(id: number, hideAdultContent: boolean, token: string) {
+  return request<UserProfile>(`/api/users/${id}`, { method: 'PATCH', token, body: { hideAdultContent } })
 }
 
 export function deleteUser(id: number, token: string, options?: RequestOptions) {
