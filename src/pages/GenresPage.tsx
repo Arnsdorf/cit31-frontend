@@ -51,12 +51,12 @@ export default function GenresPage() {
 
     return (
         <Container className="py-4">
-            <h1 className="mb-4 text-center">Movie Genres</h1>
+            <h1 className="mb-4 text-center">Explore Genres</h1>
 
             <Row xs={1} sm={2} md={3} className="g-3">
                 {genres.map(genre => (
                     <Col key={genre.id} id={`genre-${genre.id}`}>
-                        <Card className="text-center h-100 bg-light">
+                        <Card as="a" href={`/genrer?genre=${encodeURIComponent(genre.name)}`} className="text-center h-100 bg-light link-dark link-underline-opacity-0 link-underline-opacity-100-hover">
                             <Card.Body>
                                 {genre.name}
                             </Card.Body>

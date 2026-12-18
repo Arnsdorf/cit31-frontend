@@ -1,0 +1,43 @@
+.title-track {
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.title-track::-webkit-scrollbar { display: none; }
+.title-track > * { scroll-snap-align: start; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .title-track { scroll-behavior: smooth; }
+}
+
+.title-carousel .title-arrow {
+  position: absolute;
+  top: 40%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #e2e8f0;
+  border-radius: 50%;
+  color: #172033;
+  background: white;
+  box-shadow: 0 2px 10px rgb(15 23 42 / 20%);
+}
+
+.title-arrow.previous { left: -1rem; }
+.title-arrow.next { right: -1rem; }
+.title-arrow:disabled { opacity: .6; }
+.title-carousel .title-arrow:enabled:hover { background: #172033; color: white; }
+.title-arrow:focus-visible { outline: 3px solid #125cc2; outline-offset: 2px; }
+
+.title-arrow svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

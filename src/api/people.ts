@@ -14,7 +14,8 @@ export function getPerson(id: string, options?: RequestOptions) {
 }
 
 export function searchPeople(name: string, options?: RequestOptions) {
-  return request<PersonSearchRow[]>('/api/people/search', { ...options, query: { name } })
+  return request<Page<PersonSearchRow> | PersonSearchRow[]>('/api/people/search', { ...options, query: { name } })
+    .then(data => Array.isArray(data) ? data : data.items)
 }
 
 export function getCoPlayers(id: string, query: Pagination = {}, options?: RequestOptions) {

@@ -2,10 +2,10 @@ const origin = (import.meta.env.VITE_API_ORIGIN?.trim() || 'http://localhost:300
 
 export interface RequestOptions {
   signal?: AbortSignal
+  token?: string
 }
 
 interface ApiOptions extends RequestOptions {
-  token?: string
   method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   query?: Record<string, string | number | undefined>
   body?: object

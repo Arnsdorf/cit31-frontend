@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
+import { TokenContext } from "../TokenContext";
 import { Card, Button } from "react-bootstrap";
 import { getTitle } from "../api/movies";
 import type { TitleDTO } from "../api/types";
@@ -11,6 +12,7 @@ interface ProfileMovieCardProps {
 }
 
 export default function ProfileMovieCard(props: ProfileMovieCardProps) {
+    const token = useContext(TokenContext);
 
     const [movie, setMovie] = useState<TitleDTO | null>(null);
     const [posterFailed, setPosterFailed] = useState(false);
@@ -21,6 +23,7 @@ export default function ProfileMovieCard(props: ProfileMovieCardProps) {
         async function loadMovie() {
             try {
                 const data = await getTitle(props.tconst, {
+                    token: token ?? undefined,
                     signal: controller.signal
                 });
 
@@ -38,7 +41,7 @@ export default function ProfileMovieCard(props: ProfileMovieCardProps) {
 
         return () => controller.abort();
 
-    }, [props.tconst]);
+    }, [props.tconst, token]);
 
     return (
         <Card className="mb-2">

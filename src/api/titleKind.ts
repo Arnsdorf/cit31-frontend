@@ -16,8 +16,12 @@ export function getTitleKind(titleType: string) {
   }
 }
 
+export function getTitleId(uri: string) {
+  return /(?:^|\/)(tt\d+)\/?$/.exec(uri.split(/[?#]/, 1)[0])?.[1]
+}
+
 export function getTitleHref(uri: string, titleType: string) {
-  const id = /(?:^|\/)(tt\d+)\/?$/.exec(uri.split(/[?#]/, 1)[0])?.[1]
+  const id = getTitleId(uri)
   const kind = getTitleKind(titleType)
   if (!id || !kind) return undefined
   return `/${kind === 'show' ? 'serie' : 'film'}/${id}`

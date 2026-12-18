@@ -1,0 +1,61 @@
+.profile-pagination {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    margin: 1rem auto;
+    padding: 5px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgb(15 23 42 / 6%);
+}
+
+.profile-pagination > * {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    height: 40px;
+    border-radius: 999px;
+}
+
+.profile-pagination > span {
+    padding: 0 12px;
+    color: white;
+    background: #172033;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-pagination button {
+    background: transparent;
+    color: #334155;
+    border: 0;
+    transition: background-color 150ms ease;
+}
+
+.profile-pagination svg {
+    width: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.profile-pagination button:enabled:hover {
+    background: #eef2f7;
+}
+
+.profile-pagination button:enabled:active {
+    background: #dde5ef;
+}
+
+.profile-pagination button:focus-visible {
+    outline: 2px solid #125cc2;
+    outline-offset: 1px;
+}
+
+.profile-pagination button:disabled {
+    color: #b6c1d0;
+}

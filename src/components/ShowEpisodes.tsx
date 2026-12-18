@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { TokenContext } from '../TokenContext'
 import { getTitleEpisodes } from '../api/movies'
 import { getTitleHref } from '../api/titleKind'
 import type { EpisodeDTO } from '../api/types'
 
 export default function ShowEpisodes({ showId }: { showId: string }) {
+  const token = useContext(TokenContext)
   const [result, setResult] = useState<EpisodeDTO[]>()
   const [error, setError] = useState(false)
   const [season, setSeason] = useState<string>()
@@ -11,7 +13,7 @@ export default function ShowEpisodes({ showId }: { showId: string }) {
   useEffect(() => {
     const controller = new AbortController()
 
-    getTitleEpisodes(showId, { signal: controller.signal })
+    getTitleEpisodes(showId, { signal: controller.signal, token: token ?? undefined })
       .then(data => {
         if (!controller.signal.aborted) setResult(data)
       })
@@ -20,7 +22,7 @@ export default function ShowEpisodes({ showId }: { showId: string }) {
       })
 
     return () => controller.abort()
-  }, [showId])
+  }, [showId, token])
 
   const episodes = result ?? []
   const seasons = [...new Set(episodes.map(episode => episode.seasonNumber))]

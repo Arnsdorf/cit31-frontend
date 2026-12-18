@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { TokenContext } from '../TokenContext'
 import Accordion from 'react-bootstrap/Accordion'
 import { getTitleCredits } from '../api/movies'
 import { getPersonId } from '../api/people'
@@ -11,13 +12,14 @@ const visibleCreditCount = 6
 type CreditedPerson = { personUri: string; name: string | null; roles: Set<string> }
 
 export default function MovieCredits({ movieId }: { movieId: string }) {
+  const token = useContext(TokenContext)
   const [credits, setCredits] = useState<CreditDto[] | null>()
   const [portraits, setPortraits] = useState(() => new Map<string, Portrait>())
 
   useEffect(() => {
     const controller = new AbortController()
 
-    getTitleCredits(movieId, { signal: controller.signal })
+    getTitleCredits(movieId, { signal: controller.signal, token: token ?? undefined })
       .then(items => {
         if (controller.signal.aborted) return
         setCredits(items)
@@ -34,7 +36,7 @@ export default function MovieCredits({ movieId }: { movieId: string }) {
       })
 
     return () => controller.abort()
-  }, [movieId])
+  }, [movieId, token])
 
   const peopleByUri = new Map<string, CreditedPerson>()
   for (const credit of credits ?? []) {

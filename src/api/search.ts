@@ -3,8 +3,8 @@ import type { BestMatchSearchRow, Page, RelatedWordRow, SearchResultRow, Similar
 
 export type SearchFilters = Partial<Record<'title' | 'plot' | 'character' | 'person', string>>
 
-export function searchTitles(title: string, options?: RequestOptions & { token?: string }) {
-  return request<Page<SearchResultRow> | SearchResultRow[]>('/api/search/titles', { ...options, query: { title } })
+export function searchTitles(title: string, options?: RequestOptions, suggestion = false) {
+  return request<Page<SearchResultRow> | SearchResultRow[]>('/api/search/titles', { ...options, query: { title, suggestion: suggestion ? 'true' : undefined } })
     .then(data => Array.isArray(data) ? data : data.items)
 }
 

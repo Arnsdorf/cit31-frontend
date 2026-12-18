@@ -4,7 +4,14 @@ const unavailable = new Set([
   'https://m.media-amazon.com/images/M/MV5BZWJjNWVjYTktM2UwMy00ZTJkLWJlY2EtOGU4OTdjYzY1OGZmXkEyXkFqcGdeQXVyMjIxMjI2Nzk@._V1_SX300.jpg',
 ])
 
-export default function MoviePoster({ src, titleId }: { src?: string | null; titleId: string }) {
+interface MoviePosterProps {
+  src?: string | null
+  titleId: string
+  alt?: string
+  className?: string
+}
+
+export default function MoviePoster({ src, titleId, alt = '', className = '' }: MoviePosterProps) {
   const [failed, setFailed] = useState(false)
   const [alternate, setAlternate] = useState<string | null>(null)
   const primary = src && src !== 'N/A' && !unavailable.has(src) && !failed ? src : null
@@ -26,9 +33,9 @@ export default function MoviePoster({ src, titleId }: { src?: string | null; tit
   const poster = primary ?? alternate
 
   return (
-    <div className="movie-poster ratio mw-100 border bg-body-secondary">
+    <div className={`movie-poster ratio mw-100 border bg-body-secondary ${className}`}>
       {poster
-        ? <img src={poster} alt="" className="object-fit-cover" onError={() => {
+        ? <img src={poster} alt={alt} className="object-fit-cover" onError={() => {
             if (primary) setFailed(true)
             else setAlternate(null)
           }} />

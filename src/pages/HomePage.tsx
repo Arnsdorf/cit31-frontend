@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { TokenContext } from '../TokenContext'
+import { useContext, useEffect, useRef, useState } from 'react'
 import Alert from 'react-bootstrap/Alert'
 import Container from 'react-bootstrap/Container'
-import TitleCard from '../components/TitleCard'
+import TitleCarousel from '../components/TitleCarousel'
 import Col from 'react-bootstrap/Col'
 import Row from 'react-bootstrap/Row'
 import Button from 'react-bootstrap/Button'
@@ -17,16 +18,11 @@ const trailers = [
 ]
 
 export default function HomePage() {
+  const token = useContext(TokenContext) ?? undefined
   const [trailer, setTrailer] = useState(0)
   const [paused, setPaused] = useState(true)
   const [muted, setMuted] = useState(true)
   const video = useRef<HTMLVideoElement>(null)
-  const [titles, setTitles] = useState<TitleDTO[] | null>(null)
-  const [error, setError] = useState(false)
-  const [page, setPage] = useState(1)
-  const [retry, setRetry] = useState(0)
-  const [hasPrevious, setHasPrevious] = useState(false)
-  const [hasNext, setHasNext] = useState(false)
   const [topMovies, setTopMovies] = useState<TitleDTO[] | null>(null)
   const [topShows, setTopShows] = useState<TitleDTO[] | null>(null)
   const [topError, setTopError] = useState(false)
@@ -38,8 +34,8 @@ export default function HomePage() {
 
     async function getTopTitles() {
       try {
-        const movies = await listTitles({ ranking: 'movie', pageSize: 10 }, { signal: controller.signal })
-        const shows = await listTitles({ ranking: 'tv', pageSize: 10 }, { signal: controller.signal })
+        const movies = await listTitles({ ranking: 'movie', pageSize: 10 }, { signal: controller.signal, token })
+        const shows = await listTitles({ ranking: 'tv', pageSize: 10 }, { signal: controller.signal, token })
         // en gammel backend skal ikke vise almindelige titler som Top Rated
         if (movies.ranking !== 'movie' || shows.ranking !== 'tv') {
           throw new Error('Backend understøtter ikke rangering')
@@ -63,7 +59,7 @@ export default function HomePage() {
 
     async function getTrending() {
       try {
-        const result = await listTitles({ ranking: 'trending', pageSize: 10 }, { signal: controller.signal })
+        const result = await listTitles({ ranking: 'trending', pageSize: 10 }, { signal: controller.signal, token })
         if (result.ranking !== 'trending' || !Array.isArray(result.items)) throw new Error('Invalid response')
         for (const title of result.items) {
           if (typeof title?.uri !== 'string' || typeof title.primaryTitle !== 'string') throw new Error('Invalid response')
@@ -77,41 +73,14 @@ export default function HomePage() {
     getTopTitles()
     getTrending()
     return () => controller.abort()
-  }, [])
-
-  useEffect(() => {
-    // stopper hentningen når siden skifter
-    const controller = new AbortController()
-
-    listTitles({ page, pageSize: 10 }, { signal: controller.signal })
-      .then(({ items, prevPageUri, nextPageUri }) => {
-        // så et gammelt svar ikke overskriver den nye side
-        if (controller.signal.aborted) return
-        if (!Array.isArray(items)) {
-          throw new Error('Ugyldigt titelsvar')
-        }
-        for (const item of items) {
-          if (typeof item?.uri !== 'string' || typeof item.primaryTitle !== 'string') {
-            throw new Error('Ugyldigt titelsvar')
-          }
-        }
-        setTitles(items)
-        setHasPrevious(prevPageUri !== null)
-        setHasNext(nextPageUri !== null)
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setError(true)
-      })
-
-    return () => controller.abort()
-  }, [page, retry])
+  }, [token])
 
   return (
     <div style={{ backgroundColor: '#FFF7FA', minHeight: '100vh' }}>
     <Container as="main" className="py-4 text-black">
       <section className="mb-4 p-3 p-md-4" style={{ backgroundColor: '#FCE4EC' }}>
         <Row className="align-items-center g-4">
-        <Col md={6}><h1 className="h4">Trailers</h1></Col>
+        <Col md={6}><h1 className="h4">Trailers Of The Year</h1></Col>
         <Col md={6}><div className="ratio ratio-16x9 bg-black">
           <div>
             <video
@@ -145,71 +114,34 @@ export default function HomePage() {
         </Row>
       </section>
       <div className="bg-white p-3 p-md-4">
-      <h2 id="movies" className="h5">Top Rated Movies</h2>
+      <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+        <h2 id="movies" className="h5 mb-0">Top Rated Movies</h2>
+        <a href="/film" aria-label="View all movies" className="link-dark small fw-semibold text-nowrap py-2">
+          View all <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
       {topError && <Alert variant="danger" className="text-black">Top rated titles could not be loaded.</Alert>}
       {!topError && topMovies === null && <p role="status">Loading top rated titles…</p>}
       {topMovies !== null && <>
         {topMovies.length === 0 && <p>No titles to show.</p>}
-        <Row className="g-3 mb-4 flex-nowrap overflow-auto">
-          {topMovies.map(title => (
-            <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
-              <TitleCard title={title} />
-            </Col>
-          ))}
-        </Row>
+        <TitleCarousel titles={topMovies} label="Top Rated Movies" />
       </>}
-      <h2 id="tv" className="h5">Top Rated TV Series</h2>
+      <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+        <h2 id="tv" className="h5 mb-0">Top Rated TV Series</h2>
+        <a href="/serie" aria-label="View all TV shows" className="link-dark small fw-semibold text-nowrap py-2">
+          View all <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
       {topShows !== null && <>
         {topShows.length === 0 && <p>No titles to show.</p>}
-        <Row className="g-3 mb-4 flex-nowrap overflow-auto">
-          {topShows.map(title => (
-            <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
-              <TitleCard title={title} />
-            </Col>
-          ))}
-        </Row>
+        <TitleCarousel titles={topShows} label="Top Rated TV Series" />
       </>}
       <h2 className="h5">Trending</h2>
       {trendingError && <Alert variant="danger" className="text-black">Trending titles could not be loaded.</Alert>}
       {!trendingError && trending === null && <p role="status">Loading trending titles…</p>}
       {trending?.length === 0 && <p>No recent ratings.</p>}
-      {trending !== null && <Row className="g-3 mb-4 flex-nowrap overflow-auto">
-        {trending.map(title => (
-          <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
-            <TitleCard title={title} />
-          </Col>
-        ))}
-      </Row>}
-      <h2 className="h5">Titles</h2>
-      {error && <Alert variant="danger" className="text-black">
-        Titles could not be loaded.
-        <Button variant="dark" className="bg-black border-black" type="button" onClick={() => {
-          setTitles(null)
-          setError(false)
-          setRetry(retry + 1)
-        }}>Try again</Button>
-      </Alert>}
-      {!error && titles === null && <p role="status">Loading titles…</p>}
-      {titles?.length === 0 && <p>No titles to show.</p>}
-      {titles !== null && titles.length > 0 && (
-        <Row className="g-3 mb-4 flex-nowrap overflow-auto">
-          {titles.map(title => (
-            <Col xs={6} sm={4} md={3} lg={2} key={title.uri}>
-              <TitleCard title={title} />
-            </Col>
-          ))}
-        </Row>
-      )}
-      <div className="d-flex justify-content-center gap-2">
-        <Button variant="dark" className="bg-black border-black" disabled={titles === null || error || !hasPrevious} onClick={() => {
-          setTitles(null)
-          setPage(page - 1)
-        }}>Previous</Button>
-        <Button variant="dark" className="bg-black border-black" disabled={titles === null || error || !hasNext} onClick={() => {
-          setTitles(null)
-          setPage(page + 1)
-        }}>Next</Button>
-      </div>
+      {trending !== null && <TitleCarousel titles={trending} label="Trending" />}
+
       </div>
     </Container>
     <footer className="border-top py-4"><Container><strong>CIT31</strong></Container></footer>

@@ -1,4 +1,4 @@
-import { Pagination } from "react-bootstrap";
+import "./PaginationControls.css";
 
 interface PaginationProps {
     page: number;
@@ -14,22 +14,31 @@ export default function PaginationControls(props: PaginationProps) {
     }
 
     return (
-        <Pagination className="justify-content-center mt-3">
-
-            <Pagination.Prev
+        <div className="profile-pagination">
+            <button
+                type="button"
+                aria-label="Previous page"
                 disabled={props.page === 1}
                 onClick={() => props.onPageChange(props.page - 1)}
-            />
-
-            <Pagination.Item active>
+            >
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                    <path d="M12 5l-5 5 5 5" />
+                </svg>
+            </button>
+            <span aria-current="page">
+                <span className="visually-hidden">Page </span>
                 {props.page}
-            </Pagination.Item>
-
-            <Pagination.Next
+            </span>
+            <button
+                type="button"
+                aria-label="Next page"
                 disabled={!props.hasNextPage}
                 onClick={() => props.onPageChange(props.page + 1)}
-            />
-
-        </Pagination>
+            >
+                <svg aria-hidden="true" viewBox="0 0 20 20">
+                    <path d="M8 5l5 5-5 5" />
+                </svg>
+            </button>
+        </div>
     );
 }

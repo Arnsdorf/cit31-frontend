@@ -60,3 +60,37 @@
   .cit-links { order: 2; width: 100%; justify-content: space-around; gap: 8px; flex-wrap: wrap; }
   .cit-nav kbd { display: none; }
 }
+/* Search suggestion movie posters */
+
+.search-suggestion-poster {
+  width: 32px;
+  flex-shrink: 0;
+}
+
+.search-suggestion-poster .movie-poster {
+  width: 100%;
+  --bs-aspect-ratio: 150%;
+  overflow: hidden;
+}
+
+.search-suggestion-poster .movie-poster .text-uppercase {
+  font-size: 0 !important;
+}
+
+.search-suggestion-poster .movie-poster span {
+  font-size: 1rem !important;
+}
+
+/* Search suggestion person portraits */
+
+.search-suggestion-portrait {
+  width: 36px;
+  flex-shrink: 0;
+}
+
+.search-suggestion-portrait img,
+.search-suggestion-portrait .credit-portrait {
+  width: 36px !important;
+  height: 36px !important;
+  margin-bottom: 0 !important;
+}
