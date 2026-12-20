@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import MoviePoster from './MoviePoster'
 import Card from 'react-bootstrap/Card'
 import { getTitleHref, getTitleId } from '../api/titleKind'
@@ -21,7 +22,7 @@ export default function TitleCard({ title }: { title: TitleDTO }) {
           <span>{title.startYear ?? ''}</span>
         </Card.Text>
         <Card.Title className="fs-6 mb-1">
-          {href ? <a className="stretched-link text-black" href={href}>{title.primaryTitle}</a> : title.primaryTitle}
+          {href ? <Link className="stretched-link text-black" to={href}>{title.primaryTitle}</Link> : title.primaryTitle}
         </Card.Title>
         {title.genres?.length > 0 && <Card.Text className="small">{title.genres[0]}</Card.Text>}
       </Card.Body>

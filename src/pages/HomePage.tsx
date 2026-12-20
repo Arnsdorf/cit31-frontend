@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { TokenContext } from '../TokenContext'
 import { useContext, useEffect, useRef, useState } from 'react'
 import Alert from 'react-bootstrap/Alert'
@@ -26,8 +27,6 @@ export default function HomePage() {
   const [topMovies, setTopMovies] = useState<TitleDTO[] | null>(null)
   const [topShows, setTopShows] = useState<TitleDTO[] | null>(null)
   const [topError, setTopError] = useState(false)
-  const [trending, setTrending] = useState<TitleDTO[] | null>(null)
-  const [trendingError, setTrendingError] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -57,21 +56,7 @@ export default function HomePage() {
       }
     }
 
-    async function getTrending() {
-      try {
-        const result = await listTitles({ ranking: 'trending', pageSize: 10 }, { signal: controller.signal, token })
-        if (result.ranking !== 'trending' || !Array.isArray(result.items)) throw new Error('Invalid response')
-        for (const title of result.items) {
-          if (typeof title?.uri !== 'string' || typeof title.primaryTitle !== 'string') throw new Error('Invalid response')
-        }
-        if (!controller.signal.aborted) setTrending(result.items)
-      } catch {
-        if (!controller.signal.aborted) setTrendingError(true)
-      }
-    }
-
     getTopTitles()
-    getTrending()
     return () => controller.abort()
   }, [token])
 
@@ -116,9 +101,9 @@ export default function HomePage() {
       <div className="bg-white p-3 p-md-4">
       <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
         <h2 id="movies" className="h5 mb-0">Top Rated Movies</h2>
-        <a href="/film" aria-label="View all movies" className="link-dark small fw-semibold text-nowrap py-2">
+        <Link to="/movies" aria-label="View all movies" className="link-dark small fw-semibold text-nowrap py-2">
           View all <span aria-hidden="true">&rarr;</span>
-        </a>
+        </Link>
       </div>
       {topError && <Alert variant="danger" className="text-black">Top rated titles could not be loaded.</Alert>}
       {!topError && topMovies === null && <p role="status">Loading top rated titles…</p>}
@@ -128,19 +113,14 @@ export default function HomePage() {
       </>}
       <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
         <h2 id="tv" className="h5 mb-0">Top Rated TV Series</h2>
-        <a href="/serie" aria-label="View all TV shows" className="link-dark small fw-semibold text-nowrap py-2">
+        <Link to="/shows" aria-label="View all TV shows" className="link-dark small fw-semibold text-nowrap py-2">
           View all <span aria-hidden="true">&rarr;</span>
-        </a>
+        </Link>
       </div>
       {topShows !== null && <>
         {topShows.length === 0 && <p>No titles to show.</p>}
         <TitleCarousel titles={topShows} label="Top Rated TV Series" />
       </>}
-      <h2 className="h5">Trending</h2>
-      {trendingError && <Alert variant="danger" className="text-black">Trending titles could not be loaded.</Alert>}
-      {!trendingError && trending === null && <p role="status">Loading trending titles…</p>}
-      {trending?.length === 0 && <p>No recent ratings.</p>}
-      {trending !== null && <TitleCarousel titles={trending} label="Trending" />}
 
       </div>
     </Container>

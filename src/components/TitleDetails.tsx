@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useContext, useEffect, useState } from 'react'
 import { TokenContext } from '../TokenContext'
 import { ApiError } from '../api/client'
@@ -37,9 +38,9 @@ export default function TitleDetails({ titleId, kind }: { titleId: string; kind?
 
   return (
     <main className="container-fluid min-vh-100 bg-body-tertiary px-3 px-md-5 py-5 font-monospace">
-      <a href="/" className="btn btn-outline-secondary mb-4">‹ Go back</a>
+      <Link to="/" className="btn btn-outline-secondary mb-4">‹ Go back</Link>
       {error === 'hidden' ? (
-        <p role="status">This title is hidden by your adult content preference. <a href="/profil#preferences-heading">Change your preference</a></p>
+        <p role="status">This title is hidden by your adult content preference. <Link to="/profile#preferences-heading">Change your preference</Link></p>
       ) : error ? <p role="alert" className="text-danger">The {label} could not be loaded.</p> : (
         <p role="status" className="text-body-secondary">
           {title === null ? `The ${label} was not found.` : `Loading ${label}…`}

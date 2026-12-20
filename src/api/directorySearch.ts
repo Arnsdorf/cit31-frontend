@@ -31,7 +31,7 @@ export async function searchDirectory(
         searchPeople(query, { signal }).then(data =>
             data.map(row => ({
                 name: row.primaryName,
-                href: `/person/${row.nconst}`
+                href: `/people/${row.nconst}`
             }))
         ),
 
@@ -41,7 +41,7 @@ export async function searchDirectory(
             )
             .map(row => ({
                 name: row.name,
-                href: `/genrer#genre-${row.id}`
+                href: `/genres#genre-${row.id}`
             }))
         )
     ])

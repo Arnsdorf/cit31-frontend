@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from 'react-router'
 import { useContext, useEffect, useState } from 'react'
 import { TokenContext } from '../TokenContext'
 import { ApiError } from '../api/client'
@@ -13,7 +14,8 @@ import MovieBookmark from '../components/MovieBookmark'
 export default function PersonDetailsPage({ personId }: { personId: string }) {
   const [person, setPerson] = useState<PersonDto>()
   const [error, setError] = useState('')
-  const titleId = new URLSearchParams(window.location.search).get('title')
+  const [params] = useSearchParams()
+  const titleId = params.get('title')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -120,7 +122,7 @@ function Profile({ person, personId, titleId }: { person: PersonDto; personId: s
             const label = star.name || 'Unknown name'
             return (
               <li key={star.personUri} className="border rounded-3 mb-3 p-3">
-                {id ? <a href={`/person/${id}`} className="fw-bold link-body-emphasis">{label}</a> : label}
+                {id ? <Link to={`/people/${id}`} className="fw-bold link-body-emphasis">{label}</Link> : label}
                 <div className="small text-body-secondary">{star.frequency} shared {star.frequency === 1 ? 'title' : 'titles'}</div>
               </li>
             )
@@ -163,12 +165,15 @@ function TitleCredit({ titleId, personId }: { titleId: string; personId: string 
   if (credit === undefined) return <p role="status">Loading credit…</p>
   if (!credit) return null
   const { title, roles } = credit
+  const href = getTitleHref(title.uri, title.titleType)
   return (
     <div>
       <div className="d-flex align-items-center gap-3">
         {title.poster && title.poster !== 'N/A' && <img width="70" height="105" className="object-fit-cover" src={title.poster} alt="" />}
         <div>
-          <a className="fw-bold link-body-emphasis" href={getTitleHref(title.uri, title.titleType)}>{title.primaryTitle}</a>
+          {href
+            ? <Link className="fw-bold link-body-emphasis" to={href}>{title.primaryTitle}</Link>
+            : title.primaryTitle}
           <div className="small">{roles}</div>
         </div>
         <span className="ms-auto">{title.startYear}</span>

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useContext, useEffect, useState } from 'react'
 import { TokenContext } from '../TokenContext'
 import { addBookmark, deleteBookmark, findBookmarkId } from '../api/account'
@@ -51,7 +52,7 @@ export default function MovieBookmark({ kind, id }: Props) {
     }
   }
 
-  if (!token) return <a className={buttonClass} href="/profil">Sign in to bookmark</a>
+  if (!token) return <Link className={buttonClass} to="/profile">Sign in to bookmark</Link>
   const label = kind === 'titles' ? 'title' : 'person'
   return (
     <>

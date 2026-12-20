@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useContext, useEffect, useState } from 'react'
 import { TokenContext } from '../TokenContext'
 import { getTitleRating, getUserIdFromToken, saveRating } from '../api/account'
@@ -43,7 +44,7 @@ export default function MovieRating({ titleId, averageRating }: { titleId: strin
       </div>
       <div>
         <small className="d-block text-uppercase text-body-secondary">Your rating</small>
-        {!token ? <a href="/profil">Sign in to rate</a> : rating === undefined ? (
+        {!token ? <Link to="/profile">Sign in to rate</Link> : rating === undefined ? (
           error ? <button className="btn btn-link p-0" onClick={() => {
             setError('')
             setAttempt(n => n + 1)

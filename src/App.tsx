@@ -1,10 +1,11 @@
+import { Route, Routes, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import TitleListPage from './pages/TitleListPage'
 import AppErrorBoundary from './components/AppErrorBoundary'
 import HomePage from './pages/HomePage'
 import PersonDetailsPage from './pages/PersonDetailsPage'
 import MovieDetailsPage from './pages/MovieDetailsPage'
 import ShowDetailsPage from './pages/ShowDetailsPage'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import GenresPage from './pages/GenresPage'
 import SignInPage from './pages/SignInPage'
 import SignUpPage from './pages/SignUpPage'
@@ -15,7 +16,29 @@ import TitleDetails from './components/TitleDetails'
 import { TokenContext } from './TokenContext'
 import ContentPreferencesProvider from './components/ContentPreferencesProvider'
 
+function DetailsRoute({ kind }: { kind: 'movie' | 'show' | 'title' | 'person' }) {
+  const { id = '' } = useParams()
+  if (kind === 'person') {
+    return /^nm\d+$/.test(id) ? <PersonDetailsPage personId={id} /> : <HomePage />
+  }
+  if (!/^tt\d+$/.test(id)) return <HomePage />
+  if (kind === 'movie') return <MovieDetailsPage movieId={id} />
+  if (kind === 'show') return <ShowDetailsPage showId={id} />
+  return <TitleDetails titleId={id} />
+}
+
 function App() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [params] = useSearchParams()
+  const genre = params.get('genre')?.trim()
+  const query = params.get('q')?.trim() ?? ''
+
+  useEffect(() => {
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [location])
+
   const [token, setToken] = useState(() => sessionStorage.getItem('cit31.token'))
   function login(value: string) {
     sessionStorage.setItem('cit31.token', value)
@@ -24,35 +47,29 @@ function App() {
   function logout() {
     sessionStorage.removeItem('cit31.token')
     setToken(null)
-    window.location.assign('/')
+    navigate('/')
   }
-  const path = window.location.pathname.replace(/\/$/, '')
-  const [, route, titleId] = /^\/(film|serie)\/(tt\d+)\/?$/.exec(window.location.pathname) ?? []
-  let page = <HomePage />
-  if (path === '/film' || path === '/serie') page = <TitleListPage kind={path === '/film' ? 'movie' : 'show'} />
-  if (path === '/person') page = <DirectoryPage />
-  if (path === '/search') page = <DirectoryPage query={new URLSearchParams(location.search).get('q')?.trim() ?? ''} />
-  const id = /^\/title\/(tt\d+)$/.exec(path)?.[1]
-  if (id) page = <TitleDetails titleId={id} />
-  if (path === '/genrer') {
-    const genre = new URLSearchParams(location.search).get('genre')?.trim()
-    page = genre ? <TitleListPage genre={genre} /> : <GenresPage />
-  }
-  if (path === '/opret') page = <SignUpPage />
-  if (path === '/profil') {
-    page = token ? <UserProfilePage token={token} /> : <SignInPage onLogin={login} />
-  }
-  const personId = /^\/person\/(nm\d+)\/?$/.exec(window.location.pathname)?.[1]
-  if (personId) page = <PersonDetailsPage key={personId} personId={personId} />
-  if (/^\/person\/demo\/?$/.test(window.location.pathname)) page = <PersonDetailsPage personId="nm0000158" />
 
-  if (titleId && route === 'film') page = <MovieDetailsPage key={titleId} movieId={titleId} />
-  if (titleId && route === 'serie') page = <ShowDetailsPage key={titleId} showId={titleId} />
-
+  // Reset page-specific state on navigation while keeping the providers mounted.
   const content = (
     <>
-      <Navbar signedIn={!!token} onLogout={logout} />
-      {page}
+      <Navbar key={location.key} signedIn={!!token} onLogout={logout} />
+      <Routes key={location.pathname + location.search}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/movies" element={<TitleListPage kind="movie" />} />
+        <Route path="/shows" element={<TitleListPage kind="show" />} />
+        <Route path="/movies/:id" element={<DetailsRoute kind="movie" />} />
+        <Route path="/shows/:id" element={<DetailsRoute kind="show" />} />
+        <Route path="/title/:id" element={<DetailsRoute kind="title" />} />
+        <Route path="/people" element={<DirectoryPage />} />
+        <Route path="/people/demo" element={<PersonDetailsPage personId="nm0000158" />} />
+        <Route path="/people/:id" element={<DetailsRoute kind="person" />} />
+        <Route path="/search" element={<DirectoryPage query={query} />} />
+        <Route path="/genres" element={genre ? <TitleListPage genre={genre} /> : <GenresPage />} />
+        <Route path="/signup" element={<SignUpPage />} />
+        <Route path="/profile" element={token ? <UserProfilePage token={token} /> : <SignInPage onLogin={login} />} />
+        <Route path="*" element={<HomePage />} />
+      </Routes>
     </>
   )
 

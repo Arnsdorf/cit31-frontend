@@ -1,3 +1,4 @@
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { ContentPreferencesContext } from '../ContentPreferencesContext'
 import { TokenContext } from '../TokenContext'
@@ -14,6 +15,8 @@ export default function Navbar(
       onLogout: () => void;
     }
 ) {
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
   const search = useRef<HTMLInputElement>(null)
   const preferences = useContext(ContentPreferencesContext)
   // Older servers record every authenticated suggestion as a submitted search.
@@ -22,7 +25,7 @@ export default function Navbar(
 
   // Search suggestion states
   const [query, setQuery] = useState(
-      new URLSearchParams(location.search).get('q') ?? ''
+      params.get('q') ?? ''
   )
 
   const [suggestions, setSuggestions] = useState<{
@@ -84,7 +87,7 @@ export default function Navbar(
         const personUris = people?.links
             .slice(0, 4)
             .map(link =>
-                link.href.replace('/person/', '/api/people/')
+                link.href.replace('/people/', '/api/people/')
             ) ?? []
 
         // Retrieve portraits
@@ -117,19 +120,21 @@ export default function Navbar(
   return (
       <nav className="cit-nav" aria-label="Main">
 
-        <a className="cit-brand" href="/">CIT31</a>
+        <Link className="cit-brand" to="/">CIT31</Link>
 
         <div className="cit-links">
-          <a href="/film">Movies</a>
-          <a href="/serie">TV Shows</a>
-          <a href="/person">Actors</a>
-          <a href="/genrer">Genres</a>
+          <Link to="/movies">Movies</Link>
+          <Link to="/shows">TV Shows</Link>
+          <Link to="/people">Actors</Link>
+          <Link to="/genres">Genres</Link>
         </div>
 
         <form
             role="search"
-            action="/search"
-            method="get"
+            onSubmit={event => {
+              event.preventDefault()
+              navigate('/search?' + new URLSearchParams({ q: query }))
+            }}
             className="position-relative"
             onBlur={event => {
               if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -240,7 +245,7 @@ export default function Navbar(
                                 )}
 
                                 {/* Person portrait */}
-                                {link.href.startsWith('/person/') && (
+                                {link.href.startsWith('/people/') && (
                                     <div
                                         className="search-suggestion-portrait position-relative"
                                         style={{ zIndex: 2 }}
@@ -252,12 +257,12 @@ export default function Navbar(
                                     </div>
                                 )}
 
-                                <a
-                                    href={link.href}
+                                <Link
+                                    to={link.href}
                                     className="stretched-link text-decoration-none text-body flex-grow-1"
                                 >
                                   {link.name}
-                                </a>
+                                </Link>
 
                               </div>
                           )
@@ -291,7 +296,7 @@ export default function Navbar(
 
           <Dropdown.Menu>
 
-            <Dropdown.Item href="/profil">
+            <Dropdown.Item as={Link} to="/profile">
               {signedIn ? 'My profile' : 'Sign in'}
             </Dropdown.Item>
 
@@ -302,7 +307,7 @@ export default function Navbar(
                     </Dropdown.Item>
                 )
                 : (
-                    <Dropdown.Item href="/opret">
+                    <Dropdown.Item as={Link} to="/signup">
                       Sign up
                     </Dropdown.Item>
                 )

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useEffect, useState } from 'react'
 import { searchTitles } from '../api/search'
 import type { SearchResultRow } from '../api/types'
@@ -20,7 +21,7 @@ export default function SearchPage({ query }: { query: string }) {
     {!error && results === null && <p role="status">Loading titles…</p>}
     {results?.length === 0 && <p>No titles found.</p>}
     {results && <ul>{results.map(title => <li key={title.tconst}>
-      <a className="text-black" href={`/title/${title.tconst}`}>{title.primaryTitle}</a>
+      <Link className="text-black" to={`/title/${title.tconst}`}>{title.primaryTitle}</Link>
     </li>)}</ul>}
   </main>
 }

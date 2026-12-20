@@ -1,9 +1,11 @@
+import { Link, useLocation } from 'react-router'
 import { useState, useEffect } from "react";
 import { getGenres } from "../api/genres";
 import type { GenreDTO } from "../api/types";
 import { Container, Row, Col, Card, Spinner, Alert } from "react-bootstrap";
 
 export default function GenresPage() {
+    const location = useLocation();
     const [genres, setGenres] = useState<GenreDTO[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<boolean>(false);
@@ -12,7 +14,7 @@ export default function GenresPage() {
         if (!loading && location.hash) {
             document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "center" });
         }
-    }, [loading]);
+    }, [loading, location.hash]);
 
     useEffect(() => {
         async function loadGenres() {
@@ -56,7 +58,7 @@ export default function GenresPage() {
             <Row xs={1} sm={2} md={3} className="g-3">
                 {genres.map(genre => (
                     <Col key={genre.id} id={`genre-${genre.id}`}>
-                        <Card as="a" href={`/genrer?genre=${encodeURIComponent(genre.name)}`} className="text-center h-100 bg-light link-dark link-underline-opacity-0 link-underline-opacity-100-hover">
+                        <Card as={Link} to={`/genres?genre=${encodeURIComponent(genre.name)}`} className="text-center h-100 bg-light link-dark link-underline-opacity-0 link-underline-opacity-100-hover">
                             <Card.Body>
                                 {genre.name}
                             </Card.Body>

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { TokenContext } from '../TokenContext'
 import { useContext, useEffect, useState } from 'react'
 import Alert from 'react-bootstrap/Alert'
@@ -44,7 +45,7 @@ export default function TitleListPage({ kind, genre }: TitleListProps) {
 
   return (
     <Container as="main" fluid className="p-4 px-lg-5" style={{ maxWidth: 1600 }}>
-      {genre && <a className="link-dark d-inline-block mb-2" href="/genrer">← All genres</a>}
+      {genre && <Link className="link-dark d-inline-block mb-2" to="/genres">← All genres</Link>}
       <h1 className="h4 fw-semibold mb-4">{genre ?? (kind === 'movie' ? 'Movies' : 'TV Shows')}</h1>
       {error && <Alert variant="danger">
         Titlerne kunne ikke hentes.

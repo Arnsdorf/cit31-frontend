@@ -1,3 +1,4 @@
+import { Link, useSearchParams } from 'react-router'
 import { useContext, useEffect, useState } from 'react'
 import { getPersonId, listPeople } from '../api/people'
 import { searchDirectory, type Group } from '../api/directorySearch'
@@ -14,7 +15,7 @@ async function people(page: number, signal: AbortSignal) {
     const id = getPersonId(person.uri)
 
     return id
-        ? [{ name: person.name ?? id, href: `/person/${id}` }]
+        ? [{ name: person.name ?? id, href: `/people/${id}` }]
         : []
   })
 
@@ -30,10 +31,11 @@ export default function DirectoryPage({ query }: { query?: string }) {
   // Get the authenticated user's token
   const token = useContext(TokenContext)
 
+  const [params, setParams] = useSearchParams()
   const page = Math.max(
       1,
       Number.parseInt(
-          new URLSearchParams(location.search).get('page') ?? '1',
+          params.get('page') ?? '1',
           10
       ) || 1
   )
@@ -100,13 +102,13 @@ export default function DirectoryPage({ query }: { query?: string }) {
 
               <div className="list-group">
                 {group.links.map(link => (
-                    <a
+                    <Link
                         className="list-group-item list-group-item-action"
                         key={link.href}
-                        href={link.href}
+                        to={link.href}
                     >
                       {link.name}
-                    </a>
+                    </Link>
                 ))}
               </div>
 
@@ -118,7 +120,7 @@ export default function DirectoryPage({ query }: { query?: string }) {
                 page={page}
                 hasNextPage={data?.next ?? false}
                 loading={!data}
-                onPageChange={nextPage => location.assign(`?page=${nextPage}`)}
+                onPageChange={nextPage => setParams({ page: String(nextPage) })}
             />
         )}
       </main>

@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useContext, useEffect, useState } from 'react'
 import { TokenContext } from '../TokenContext'
 import { getTitleEpisodes } from '../api/movies'
@@ -97,7 +98,7 @@ function EpisodeCard({ episode }: { episode: EpisodeDTO }) {
       )}
       <h3 className="small fw-semibold mb-1">
         {href
-          ? <a href={href} className="link-body-emphasis stretched-link">{episode.primaryTitle}</a>
+          ? <Link to={href} className="link-body-emphasis stretched-link">{episode.primaryTitle}</Link>
           : episode.primaryTitle}
       </h3>
       {episode.runtimeMinutes != null && (

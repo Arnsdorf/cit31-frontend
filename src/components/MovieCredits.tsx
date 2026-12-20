@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useContext, useEffect, useState } from 'react'
 import { TokenContext } from '../TokenContext'
 import Accordion from 'react-bootstrap/Accordion'
@@ -87,7 +88,7 @@ function CreditGrid({ movieId, people, portraits }: { movieId: string; people: C
           <li className="col text-center" key={person.personUri}>
             <CreditPortrait file={personId ? portraits.get(personId) : undefined} name={person.name} />
             <p className="fw-semibold text-break mb-1">
-              {personId ? <a className="link-body-emphasis" href={`/person/${personId}?title=${movieId}`}>{name}</a> : name}
+              {personId ? <Link className="link-body-emphasis" to={`/people/${personId}?title=${movieId}`}>{name}</Link> : name}
             </p>
             <p className="small text-body-secondary text-break mb-0">
               {[...person.roles].join(', ') || 'Unknown role'}
